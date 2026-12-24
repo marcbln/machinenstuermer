@@ -71,6 +71,8 @@ export interface InputSnapshot {
   dashPressed: boolean;
   clogPressed: boolean;
   grapplePressed: boolean;
+  /** Rising-edge latch; input layer clears after the tick consumes it; Phase 0: Enter near the punch clock. */
+  interactPressed?: boolean;
 }
 
 // ---------------------------------------------------------------------------

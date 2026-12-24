@@ -58,6 +58,7 @@ export interface InputSnapshot {
   dashPressed: boolean;    // rising-edge latch
   clogPressed: boolean;    // rising-edge latch
   grapplePressed: boolean; // rising-edge latch
+  interactPressed?: boolean; // rising-edge latch (Phase 0: Enter near the punch-clock checkpoint)
 }
 ```
 
@@ -247,6 +248,8 @@ export interface ConveyorState {
 ```
 
 ### `CheckpointState`
+
+The punch clock only fires when the player is alive, within `CHECKPOINT_TUNING.interactRadius` of `(x, y)`, the repunch cooldown has elapsed, **and** `InputSnapshot.interactPressed` is true on that tick (explicit interaction; proximity alone never punches).
 
 ```ts
 export interface CheckpointState {

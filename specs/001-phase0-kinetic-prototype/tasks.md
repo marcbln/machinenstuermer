@@ -75,17 +75,17 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 ### Tests & Simulation for US1 (Wave 2, `sim-worker`)
 
-- [ ] T101 [Wave 2] [US1] [sim-worker] Write failing Vitest tests in `tests/sim/physics.test.ts` covering AABB vs solid tiles, wall clamp/no tunnel, one-way ledge landing/drop, slopes, and conveyor floor velocity carry.
-- [ ] T102 [Wave 2] [US1] [sim-worker] Implement tilemap AABB collision, one-way ledges, slopes, and conveyor surface application in `src/sim/physics.ts` (depends on T101).
-- [ ] T103 [Wave 2] [US1] [sim-worker] Write failing Vitest tests in `tests/sim/player.test.ts` covering run acceleration, jump, coyote time, jump buffer, 8-way aim normalization, dash movement, dash-deflect window, wall-safe dash clamping, and no soft-lock on reset.
-- [ ] T104 [Wave 2] [US1] [sim-worker] Implement player movement, coyote/jump-buffer timers, 8-way aim, dash and dash-deflect state in `src/sim/player.ts` (depends on T102).
+- [x] T101 [Wave 2] [US1] [sim-worker] Write failing Vitest tests in `tests/sim/physics.test.ts` covering AABB vs solid tiles, wall clamp/no tunnel, one-way ledge landing/drop, slopes, and conveyor floor velocity carry.
+- [x] T102 [Wave 2] [US1] [sim-worker] Implement tilemap AABB collision, one-way ledges, slopes, and conveyor surface application in `src/sim/physics.ts` (depends on T101).
+- [x] T103 [Wave 2] [US1] [sim-worker] Write failing Vitest tests in `tests/sim/player.test.ts` covering run acceleration, jump, coyote time, jump buffer, 8-way aim normalization, dash movement, dash-deflect window, wall-safe dash clamping, and no soft-lock on reset.
+- [x] T104 [Wave 2] [US1] [sim-worker] Implement player movement, coyote/jump-buffer timers, 8-way aim, dash and dash-deflect state in `src/sim/player.ts` (depends on T102).
 
 ### Rendering & Input for US1 (Wave 3, `render-worker`)
 
-- [ ] T105 [P] [Wave 3] [US1] [render-worker] Implement keyboard polling, key `preventDefault` for arrows/space, edge latch generation for `InputSnapshot`, and safe gamepad scaffold in `src/core/input.ts` (independent of sim implementation).
-- [ ] T106 [Wave 3] [US1] [render-worker] Implement procedural pixel-art textures for tiles, player idle/run/jump/dash frames, and hazard/entity base sprites in `src/render/textures.ts` (nearest-neighbor, crisp pixel silhouettes).
-- [ ] T107 [Wave 3] [US1] [render-worker] Implement pooled particle infrastructure for brass casings, sparks, snow, and shards in `src/render/particles.ts` (fixed pools, recycled objects, no per-frame allocations).
-- [ ] T108 [Wave 3] [US1] [render-worker] Implement muzzle flash, jump/dash sparks, and dash-deflect clang flash in `src/render/effects.ts`.
+- [x] T105 [P] [Wave 3] [US1] [render-worker] Implement keyboard polling, key `preventDefault` for arrows/space, edge latch generation for `InputSnapshot`, and safe gamepad scaffold in `src/core/input.ts` (independent of sim implementation).
+- [x] T106 [Wave 3] [US1] [render-worker] Implement procedural pixel-art textures for tiles, player idle/run/jump/dash frames, and hazard/entity base sprites in `src/render/textures.ts` (nearest-neighbor, crisp pixel silhouettes).
+- [x] T107 [Wave 3] [US1] [render-worker] Implement pooled particle infrastructure for brass casings, sparks, snow, and shards in `src/render/particles.ts` (fixed pools, recycled objects, no per-frame allocations).
+- [x] T108 [Wave 3] [US1] [render-worker] Implement muzzle flash, jump/dash sparks, and dash-deflect clang flash in `src/render/effects.ts`.
 
 **Checkpoint**: US1 simulation tests pass; input and base render layers are ready.
 
@@ -97,11 +97,11 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Independent Test**: Fire downward while airborne to launch upward; fire at crates/turret to destroy them; fire horizontally to push sideways.
 
-- [ ] T201 [Wave 2] [US2] [sim-worker] Write failing Vitest tests in `tests/sim/weapons.test.ts` covering multi-pellet spread/damage, fire cadence, downward recoil upward launch, horizontal recoil opposite-aim impulse, projectile pool reuse, and projectile lifetime cleanup.
-- [ ] T202 [Wave 2] [US2] [sim-worker] Implement static Pile-Driver tuning table (damage, pellets, spread, cadence, recoil impulse, speed, lifetime) in `src/data/weapons.ts`.
-- [ ] T203 [Wave 2] [US2] [sim-worker] Implement Pile-Driver firing, pellet spawning, recoil impulse, cooldown, and pool management in `src/sim/weapons.ts` (depends on T201, T202).
-- [ ] T204 [Wave 3] [US2] [render-worker] Render Pile-Driver blast flash, pellet visuals, and pooled ejected brass casings in `src/render/effects.ts` / `src/render/particles.ts`.
-- [ ] T205 [P] [Wave 3] [US6] [render-worker] Implement procedural Web Audio SFX foundation and unlock-on-first-gesture in `src/audio/audio.ts`, including shot/shotgun blast/explosion/jump/dash/clog clang-jam/punch-clock cues shared by US2/US3/US5 (no external audio assets).
+- [x] T201 [Wave 2] [US2] [sim-worker] Write failing Vitest tests in `tests/sim/weapons.test.ts` covering multi-pellet spread/damage, fire cadence, downward recoil upward launch, horizontal recoil opposite-aim impulse, projectile pool reuse, and projectile lifetime cleanup.
+- [x] T202 [Wave 2] [US2] [sim-worker] Implement static Pile-Driver tuning table (damage, pellets, spread, cadence, recoil impulse, speed, lifetime) in `src/data/weapons.ts`.
+- [x] T203 [Wave 2] [US2] [sim-worker] Implement Pile-Driver firing, pellet spawning, recoil impulse, cooldown, and pool management in `src/sim/weapons.ts` (depends on T201, T202).
+- [x] T204 [Wave 3] [US2] [render-worker] Render Pile-Driver blast flash, pellet visuals, and pooled ejected brass casings in `src/render/effects.ts` / `src/render/particles.ts`.
+- [x] T205 [P] [Wave 3] [US6] [render-worker] Implement procedural Web Audio SFX foundation and unlock-on-first-gesture in `src/audio/audio.ts`, including shot/shotgun blast/explosion/jump/dash/clog clang-jam/punch-clock cues shared by US2/US3/US5 (no external audio assets).
 
 **Checkpoint**: Recoil-surfing is demonstrably testable in unit tests; blast visuals/audio hooks exist.
 
@@ -113,9 +113,9 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Independent Test**: Throw the clog at the test gear; observe jam, timer-driven sparks/swell, and delayed chain explosion damaging nearby targets; catch a ricochet to reuse.
 
-- [ ] T301 [Wave 2] [US3] [sim-worker] Write failing Vitest tests in `tests/sim/sabotage.test.ts` covering clog throw/bounce, catch-return, single-clog/no-duplicate, gear jam transition, jam timer, chain explosion damage/radius, and clog reset after expiry/off-screen.
-- [ ] T302 [Wave 2] [US3] [sim-worker] Implement Iron Clog projectile state machine and `GearObstacle` jam/explode logic in `src/sim/sabotage.ts` (depends on T301).
-- [ ] T303 [Wave 3] [US3] [render-worker] Implement clog and gear sprites, gear rotation/jam strain visuals, spark/swell/explosion FX using pools in `src/render/textures.ts`, `src/render/effects.ts`, and `src/render/particles.ts`.
+- [x] T301 [Wave 2] [US3] [sim-worker] Write failing Vitest tests in `tests/sim/sabotage.test.ts` covering clog throw/bounce, catch-return, single-clog/no-duplicate, gear jam transition, jam timer, chain explosion damage/radius, and clog reset after expiry/off-screen.
+- [x] T302 [Wave 2] [US3] [sim-worker] Implement Iron Clog projectile state machine and `GearObstacle` jam/explode logic in `src/sim/sabotage.ts` (depends on T301).
+- [x] T303 [Wave 3] [US3] [render-worker] Implement clog and gear sprites, gear rotation/jam strain visuals, spark/swell/explosion FX using pools in `src/render/textures.ts`, `src/render/effects.ts`, and `src/render/particles.ts`.
 
 **Checkpoint**: Gear jamming chain is deterministic in tests and visibly readable in renderer.
 
@@ -127,9 +127,9 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Independent Test**: Grapple an anchor across the test gap, swing and release with momentum; grapple the light target to yank and damage it; fire into empty space and retract cleanly.
 
-- [ ] T401 [Wave 2] [US4] [sim-worker] Write failing Vitest tests in `tests/sim/grapple.test.ts` covering 8-way probe/attach, anchor validity, rope length constraint, swing momentum, clean release velocity, empty-space retract, yank target damage, and cancellation on anchor loss.
-- [ ] T402 [Wave 2] [US4] [sim-worker] Implement Scrap-Whirl anchor search, chain state machine, deterministic rope constraint, release momentum, and enemy yank in `src/sim/grapple.ts` (depends on T401).
-- [ ] T403 [Wave 3] [US4] [render-worker] Render chain links, anchor markers, grapple tip, yank sparks, and release flash in `src/render/effects.ts` and `src/render/textures.ts`.
+- [x] T401 [Wave 2] [US4] [sim-worker] Write failing Vitest tests in `tests/sim/grapple.test.ts` covering 8-way probe/attach, anchor validity, rope length constraint, swing momentum, clean release velocity, empty-space retract, yank target damage, and cancellation on anchor loss.
+- [x] T402 [Wave 2] [US4] [sim-worker] Implement Scrap-Whirl anchor search, chain state machine, deterministic rope constraint, release momentum, and enemy yank in `src/sim/grapple.ts` (depends on T401).
+- [x] T403 [Wave 3] [US4] [render-worker] Render chain links, anchor markers, grapple tip, yank sparks, and release flash in `src/render/effects.ts` and `src/render/textures.ts`.
 
 **Checkpoint**: Grapple traversal/yank is unit-tested and visually clear.
 
@@ -141,14 +141,14 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Independent Test**: Play the room, destroy all breakables, jam gear, yank target, punch the clock, and verify the receipt tallies match destruction events and reset works cleanly.
 
-- [ ] T501 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/enemies.test.ts` covering test turret firing/cadence/projectiles, turret damage/death, light target yankability, and deterministic behavior with seeded RNG.
-- [ ] T502 [Wave 2] [US5] [sim-worker] Implement test turret and light yankable target logic in `src/sim/enemies.ts` (depends on T501).
-- [ ] T503 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/receipt.test.ts` covering Uptime %, System Latency, Downtime, Estimated Damage (€), destruction count reconciliation, rank boundaries, and deterministic snapshot.
-- [ ] T504 [Wave 2] [US5] [sim-worker] Implement tallies/receipt calculation in `src/sim/receipt.ts` (depends on T503).
-- [ ] T505 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/room0.test.ts` validating test room spawns are not inside solids, required entities/hazards/anchors/checkpoint exist, and tilemap dimensions fit 480×270 logical view.
-- [ ] T506 [Wave 2] [US5] [sim-worker] Implement Phase 0 test room tilemap and spawn definitions in `src/data/stages/room0.ts` (depends on T505).
-- [ ] T507 [Wave 3] [US5] [render-worker] Implement crisp HUD (HP/armor, weapon, clog state, Uptime %, Downtime €, checkpoint/receipt overlay) in `src/render/hud.ts`.
-- [ ] T508 [Wave 3] [US5] [render-worker] Implement punch-clock checkpoint sprite/feedback and receipt panel rendering integration in `src/render/textures.ts` / `src/render/hud.ts`.
+- [x] T501 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/enemies.test.ts` covering test turret firing/cadence/projectiles, turret damage/death, light target yankability, and deterministic behavior with seeded RNG.
+- [x] T502 [Wave 2] [US5] [sim-worker] Implement test turret and light yankable target logic in `src/sim/enemies.ts` (depends on T501).
+- [x] T503 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/receipt.test.ts` covering Uptime %, System Latency, Downtime, Estimated Damage (€), destruction count reconciliation, rank boundaries, and deterministic snapshot.
+- [x] T504 [Wave 2] [US5] [sim-worker] Implement tallies/receipt calculation in `src/sim/receipt.ts` (depends on T503).
+- [x] T505 [Wave 2] [US5] [sim-worker] Write failing Vitest tests in `tests/sim/room0.test.ts` validating test room spawns are not inside solids, required entities/hazards/anchors/checkpoint exist, and tilemap dimensions fit 480×270 logical view.
+- [x] T506 [Wave 2] [US5] [sim-worker] Implement Phase 0 test room tilemap and spawn definitions in `src/data/stages/room0.ts` (depends on T505).
+- [x] T507 [Wave 3] [US5] [render-worker] Implement crisp HUD (HP/armor, weapon, clog state, Uptime %, Downtime €, checkpoint/receipt overlay) in `src/render/hud.ts`.
+- [x] T508 [Wave 3] [US5] [render-worker] Implement punch-clock checkpoint sprite/feedback and receipt panel rendering integration in `src/render/textures.ts` / `src/render/hud.ts`.
 
 **Checkpoint**: Test room data validates, receipt math reconciles, HUD displays live values.
 
@@ -160,14 +160,14 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Independent Test**: Build and open at 1280×720; start game, verify crisp pixels/parallax/snow/pooled FX, bullets above smoky FX, HUD updates, and distinct synthesized SFX after first gesture.
 
-- [ ] T601 [P] [Wave 3] [US6] [render-worker] Implement 6-layer procedural winter-2026 twilight parallax and foreground snow in `src/render/parallax.ts`.
-- [ ] T602 [Wave 3] [US6] [render-worker] Finalize procedural pixel textures for tiles, hazards, crates, turrets, checkpoint, bullets, and palette-consistent silhouettes in `src/render/textures.ts`.
-- [ ] T603 [Wave 3] [US6] [render-worker] Finalize pooled particle systems (casings, sparks, snow, shards, smoke) with fixed capacities and update/draw loops in `src/render/particles.ts`.
-- [ ] T604 [Wave 3] [US6] [render-worker] Implement `src/render/renderer.ts`: PixiJS v8 `await app.init(...)`, `app.canvas`, `TextureStyle.defaultOptions.scaleMode = 'nearest'`, ordered layers (sky→parallax→tiles→decals→entities→fx→bulletLayer→foreground→hud), integer-rounded render coordinates, camera, shake, and hitstop visual response; bullets always above smoky FX.
-- [ ] T605 [P] [Wave 3] [US6] [render-worker] Complete Web Audio procedural SFX in `src/audio/audio.ts` (distinct shoot, shotgun blast, clog clang/jam, explosion, jump, dash-deflect, punch-clock; unlock on first gesture; graceful silence on failure).
-- [ ] T606 [P] [Wave 3] [US6] [render-worker] Implement title/PLAY prompt, pause/reset, and controls overlay in `src/ui/menus.ts`.
-- [ ] T607 [Wave 3] [US6] [render-worker] Implement `src/main.ts`: bootstrap Pixi app, input polling, audio unlock, fixed-step accumulator (clamped frame delta ≤ 0.05 s, `FIXED_DT = 1/60`), step simulation, render, and reset loop. Depends on Wave 2 `src/sim/step.ts`.
-- [ ] T608 [Wave 3] [US6] [render-worker] Finalize `index.html` fullscreen black host, centered pixelated canvas CSS (`image-rendering: pixelated; image-rendering: crisp-edges;`), letterboxing fit, and zero-scroll page behavior.
+- [x] T601 [P] [Wave 3] [US6] [render-worker] Implement 6-layer procedural winter-2026 twilight parallax and foreground snow in `src/render/parallax.ts`.
+- [x] T602 [Wave 3] [US6] [render-worker] Finalize procedural pixel textures for tiles, hazards, crates, turrets, checkpoint, bullets, and palette-consistent silhouettes in `src/render/textures.ts`.
+- [x] T603 [Wave 3] [US6] [render-worker] Finalize pooled particle systems (casings, sparks, snow, shards, smoke) with fixed capacities and update/draw loops in `src/render/particles.ts`.
+- [x] T604 [Wave 3] [US6] [render-worker] Implement `src/render/renderer.ts`: PixiJS v8 `await app.init(...)`, `app.canvas`, `TextureStyle.defaultOptions.scaleMode = 'nearest'`, ordered layers (sky→parallax→tiles→decals→entities→fx→bulletLayer→foreground→hud), integer-rounded render coordinates, camera, shake, and hitstop visual response; bullets always above smoky FX.
+- [x] T605 [P] [Wave 3] [US6] [render-worker] Complete Web Audio procedural SFX in `src/audio/audio.ts` (distinct shoot, shotgun blast, clog clang/jam, explosion, jump, dash-deflect, punch-clock; unlock on first gesture; graceful silence on failure).
+- [x] T606 [P] [Wave 3] [US6] [render-worker] Implement title/PLAY prompt, pause/reset, and controls overlay in `src/ui/menus.ts`.
+- [x] T607 [Wave 3] [US6] [render-worker] Implement `src/main.ts`: bootstrap Pixi app, input polling, audio unlock, fixed-step accumulator (clamped frame delta ≤ 0.05 s, `FIXED_DT = 1/60`), step simulation, render, and reset loop. Depends on Wave 2 `src/sim/step.ts`.
+- [x] T608 [Wave 3] [US6] [render-worker] Finalize `index.html` fullscreen black host, centered pixelated canvas CSS (`image-rendering: pixelated; image-rendering: crisp-edges;`), letterboxing fit, and zero-scroll page behavior.
 
 **Checkpoint**: Bootstrapped game renders and runs with audio/UI/presentation; bullets visually pop above FX.
 
@@ -177,9 +177,9 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Purpose**: Wire all simulation modules into the fixed-step tick and prove deterministic scripted gameplay before Wave 4 QA.
 
-- [ ] T701 [Wave 2] [US1–US5] [sim-worker] Write failing integration tests in `tests/sim/step.test.ts` covering deterministic scripted sequences (run/jump/shoot/recoil/clog/jam/grapple/yank/checkpoint/receipt/death-respawn/reset), seeded replay determinism, fixed-step timer behavior, and no entity leaks/soft-locks.
-- [ ] T702 [Wave 2] [US1–US5] [sim-worker] Implement fixed-step `step(world, input, dt)` orchestrating physics, player, weapons, sabotage/gears, grapple, enemies, conveyors, checkpoint, stats/receipt, hitstop hooks, and clean reset in `src/sim/step.ts` (depends on T701 and all Wave 2 modules T102, T104, T203, T302, T402, T502, T504, T506).
-- [ ] T703 [Wave 2] [US1–US5] [sim-worker] Run `npx tsc --noEmit && npx vitest run` and confirm all sim tests pass with zero errors before Wave 3 integration/QA.
+- [x] T701 [Wave 2] [US1–US5] [sim-worker] Write failing integration tests in `tests/sim/step.test.ts` covering deterministic scripted sequences (run/jump/shoot/recoil/clog/jam/grapple/yank/checkpoint/receipt/death-respawn/reset), seeded replay determinism, fixed-step timer behavior, and no entity leaks/soft-locks.
+- [x] T702 [Wave 2] [US1–US5] [sim-worker] Implement fixed-step `step(world, input, dt)` orchestrating physics, player, weapons, sabotage/gears, grapple, enemies, conveyors, checkpoint, stats/receipt, hitstop hooks, and clean reset in `src/sim/step.ts` (depends on T701 and all Wave 2 modules T102, T104, T203, T302, T402, T502, T504, T506).
+- [x] T703 [Wave 2] [US1–US5] [sim-worker] Run `npx tsc --noEmit && npx vitest run` and confirm all sim tests pass with zero errors before Wave 3 integration/QA.
 
 **Checkpoint**: Pure simulation is complete, deterministic, and fully unit-tested.
 
@@ -189,11 +189,11 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 **Purpose**: End-to-end browser verification, constitution audit, and Phase 0 exit playtest handoff.
 
-- [ ] T801 [P] [Wave 4] [US1–US6] [qa-verifier] Implement Playwright config in `tests/e2e/playwright.config.ts` (viewport 1280×720, baseURL `http://127.0.0.1:4173`, webServer `npx vite preview --port 4173`, screenshots/output under `test-results/`).
-- [ ] T802 [Wave 4] [US1–US6] [qa-verifier] Implement `tests/e2e/smoke.spec.ts`: listen for `console.error`/`pageerror`, load app, click `PLAY`/press Enter, simulate movement/jump/fire/clog/grapple/dash inputs, assert zero errors, verify canvas CSS pixelated/integer scaling and no page scroll, capture gameplay screenshots to `test-results/screenshots/`.
-- [ ] T803 [Wave 4] [US1–US6] [qa-verifier] Run and report full gate: `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `npx playwright test -c tests/e2e/playwright.config.ts`; confirm zero console/page errors and provide screenshot paths.
-- [ ] T804 [Wave 4] [US1–US6] [reviewer] Read-only audit of final diff against `.specify/memory/constitution.md` and `ai-docs/tech.md`: sim/render firewall, PixiJS v8 (no v7 APIs), pooling, bullet-above-FX order, test coverage, lean stack/no forbidden deps, Phase 0 scope discipline. Report Blockers/Warnings/Notes and approve or request changes.
-- [ ] T805 [Wave 4] [US1–US6] [orchestrator] If QA or reviewer reports blockers, delegate fixes to the owning worker, re-run the full gate and audit until both sign off; then close Wave 2–4 tasks.
+- [x] T801 [P] [Wave 4] [US1–US6] [qa-verifier] Implement Playwright config in `tests/e2e/playwright.config.ts` (viewport 1280×720, baseURL `http://127.0.0.1:4173`, webServer `npx vite preview --port 4173`, screenshots/output under `test-results/`).
+- [x] T802 [Wave 4] [US1–US6] [qa-verifier] Implement `tests/e2e/smoke.spec.ts`: listen for `console.error`/`pageerror`, load app, click `PLAY`/press Enter, simulate movement/jump/fire/clog/grapple/dash inputs, assert zero errors, verify canvas CSS pixelated/integer scaling and no page scroll, capture gameplay screenshots to `test-results/screenshots/`.
+- [x] T803 [Wave 4] [US1–US6] [qa-verifier] Run and report full gate: `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `npx playwright test -c tests/e2e/playwright.config.ts`; confirm zero console/page errors and provide screenshot paths.
+- [x] T804 [Wave 4] [US1–US6] [reviewer] Read-only audit of final diff against `.specify/memory/constitution.md` and `ai-docs/tech.md`: sim/render firewall, PixiJS v8 (no v7 APIs), pooling, bullet-above-FX order, test coverage, lean stack/no forbidden deps, Phase 0 scope discipline. Report Blockers/Warnings/Notes and approve or request changes.
+- [x] T805 [Wave 4] [US1–US6] [orchestrator] If QA or reviewer reports blockers, delegate fixes to the owning worker, re-run the full gate and audit until both sign off; then close Wave 2–4 tasks.
 - [ ] T806 [Wave 4] [US1–US6] [orchestrator] Preserve verification artifacts/screenshots, present the built prototype to the user for the 10-minute Phase 0 playtest and exit gate, and STOP — do not start Stage 01 or Stages 02–06.
 
 **Checkpoint**: All four verification gates pass, reviewer approves, and user playtest is ready.

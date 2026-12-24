@@ -6,11 +6,15 @@
   "description": "machinenstuermer — Phase 0 kinetic graybox prototype (TypeScript + Vite + PixiJS v8)",
   "scripts": {
     "dev": "vite",
+    "start": "./scripts/start.sh",
     "build": "vite build",
-    "preview": "vite preview --port 4173",
+    "preview": "vite preview",
+    "play": "./scripts/preview.sh",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "verify": "npm run typecheck && npm test",
+    "gate": "npm run verify && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@pixi/sound": "^6.2.0",

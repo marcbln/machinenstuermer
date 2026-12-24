@@ -38,7 +38,8 @@ Open `http://localhost:4173` in a desktop browser at `1280×720` for verificatio
 | Throw Iron Clog (*Sabot*) | `U` / `Q` |
 | Fire Scrap-Whirl Grapple | `I` / `E` |
 | Lock Aim | `Shift` |
-| Start / Play | `Enter` or click `PLAY` |
+| Punch clock / interact | `Enter` (while standing within reach of the punch clock) |
+| Start / Play | `Enter`, `Space`, or click `PLAY` / canvas |
 | Reset room / pause (if implemented) | `R` / `Escape` |
 
 Arrow keys and `Space` must not scroll the page (`preventDefault`).

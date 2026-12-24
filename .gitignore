@@ -42,3 +42,10 @@ Desktop.ini
 .tox/
 coverage/
 htmlcov/
+
+# Playwright / test artifacts and local screenshots
+test-results/
+playwright-report/
+playwright/.cache/
+tests/e2e/screenshots/
+/screenshots/

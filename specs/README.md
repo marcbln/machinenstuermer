@@ -35,4 +35,6 @@ spec. Link related ADRs and backlog notes instead of copying them.
 
 ## Index
 
-_No specifications recorded yet._
+| Feature | Directory | Status |
+| :--- | :--- | :--- |
+| Phase 0 — Kinetic Graybox Prototype | [`001-phase0-kinetic-prototype/`](001-phase0-kinetic-prototype/spec.md) | In progress — Wave 1 scaffold complete; Waves 2–4 queued |

@@ -1,0 +1,27 @@
+{
+  "name": "machinenstuermer",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "machinenstuermer — Phase 0 kinetic graybox prototype (TypeScript + Vite + PixiJS v8)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@pixi/sound": "^6.2.0",
+    "pixi-filters": "^6.1.5",
+    "pixi.js": "^8.24.0"
+  },
+  "devDependencies": {
+    "@pixi/devtools": "^2.0.1",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

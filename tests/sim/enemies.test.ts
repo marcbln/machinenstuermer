@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { FIXED_DT, GRAPPLE_YANK_DAMAGE } from '../../src/core/constants';
-import { createRng } from '../../src/core/rng';
-import { ENEMY_TUNING } from '../../src/data/tuning';
+import {
+  FIXED_DT,
+  GRAPPLE_YANK_DAMAGE,
+  PLAYER_HEIGHT,
+  PLAYER_MAX_HEALTH,
+} from '../../src/core/constants';
+import { createRng, nextRange } from '../../src/core/rng';
+import { CROUCH_HEIGHT, ENEMY_TUNING } from '../../src/data/tuning';
 import { damageEnemy } from '../../src/sim/damage';
 import { createEnemies, updateEnemies } from '../../src/sim/enemies';
 import type { EnemyState, WorldState } from '../../src/sim/types';
+import { updateProjectiles } from '../../src/sim/weapons';
 import { flatRoom } from './mapUtils';
 import { makeWorld, stateHash } from './worldUtils';
 
@@ -71,6 +77,215 @@ describe('enemies — test turret firing and cadence', () => {
     expect(Math.hypot(bolt.vx, bolt.vy)).toBeGreaterThanOrEqual(
       ENEMY_TUNING.turret.boltSpeed - 1,
     );
+  });
+
+  it('aims at the player standing chest height on the aim target', () => {
+    const world = combatWorld(260, 200, 200, 245);
+    updateEnemies(world, FIXED_DT);
+    const turret = world.enemies[0]!;
+    const targetY =
+      world.player.y +
+      world.player.height / 2 -
+      ENEMY_TUNING.turret.aimOffset;
+    const dx = world.player.x - turret.x;
+    const dy = targetY - turret.y;
+    const d = Math.hypot(dx, dy);
+    // Final dodge tuning: upper-torso aim offset and tight deterministic jitter.
+    expect(ENEMY_TUNING.turret.aimOffset).toBe(20);
+    expect(ENEMY_TUNING.turret.aimJitterRad).toBe(0.012);
+    expect(ENEMY_TUNING.turret.aimOffset).toBeGreaterThan(
+      0.8 * PLAYER_HEIGHT,
+    );
+    expect(ENEMY_TUNING.turret.aimOffset).toBeLessThan(PLAYER_HEIGHT);
+    expect(turret.aimX).toBeCloseTo(dx / d, 6);
+    expect(turret.aimY).toBeCloseTo(dy / d, 6);
+
+    // Crouching does not change the aim point (same feet, standing chest).
+    world.player.crouched = true;
+    world.player.height = CROUCH_HEIGHT;
+    world.player.y = 256 - CROUCH_HEIGHT / 2;
+    world.player.x = 200;
+    world.player.grounded = true;
+    updateEnemies(world, FIXED_DT);
+    const targetCrouchedY =
+      world.player.y +
+      world.player.height / 2 -
+      ENEMY_TUNING.turret.aimOffset;
+    const dx2 = world.player.x - turret.x;
+    const dy2 = targetCrouchedY - turret.y;
+    const d2 = Math.hypot(dx2, dy2);
+    expect(turret.aimX).toBeCloseTo(dx2 / d2, 6);
+    expect(turret.aimY).toBeCloseTo(dy2 / d2, 6);
+  });
+
+  function shootAtPlayer(opts: {
+    playerX: number;
+    playerY: number;
+    crouched: boolean;
+    turretX: number;
+    turretY: number;
+    seed: number;
+  }): { fired: boolean; hit: boolean } {
+    const room = flatRoom(60, 17);
+    const world = makeWorld(room);
+    world.rng = createRng(opts.seed);
+    world.enemies = createEnemies([
+      { kind: 'turret', x: opts.turretX, y: opts.turretY },
+    ]);
+    const p = world.player;
+    p.x = opts.playerX;
+    p.y = opts.playerY;
+    p.grounded = true;
+    if (opts.crouched) {
+      p.crouched = true;
+      p.height = CROUCH_HEIGHT;
+    } else {
+      p.crouched = false;
+      p.height = PLAYER_HEIGHT;
+    }
+    // Fire on the first update so seed sweeps stay fast and deterministic.
+    world.enemies[0]!.fireTimer = 0;
+    let fired = false;
+    let hit = false;
+    for (let tick = 0; tick < 170; tick++) {
+      updateEnemies(world, FIXED_DT);
+      if (activeEnemyBolts(world).length > 0) fired = true;
+      updateProjectiles(world, FIXED_DT);
+      if (world.player.health < PLAYER_MAX_HEALTH) {
+        hit = true;
+        break;
+      }
+    }
+    return { fired, hit };
+  }
+
+  function extremeJitterSeeds(): number[] {
+    const j = ENEMY_TUNING.turret.aimJitterRad;
+    let minSeed = 1;
+    let maxSeed = 1;
+    let minV = Infinity;
+    let maxV = -Infinity;
+    for (let seed = 1; seed < 5000; seed++) {
+      const r = createRng(seed);
+      const v = nextRange(r, -j, j);
+      if (v < minV) {
+        minV = v;
+        minSeed = seed;
+      }
+      if (v > maxV) {
+        maxV = v;
+        maxSeed = seed;
+      }
+    }
+    return [minSeed, maxSeed];
+  }
+
+  it('hits a standing player but passes over a crouched player at the same spot', () => {
+    function run(crouched: boolean): { fired: boolean; hit: boolean } {
+      const room = flatRoom();
+      room.playerSpawn = { x: 200, y: 245 };
+      const world = makeWorld(room);
+      world.rng = createRng(0x5eed);
+      world.enemies = createEnemies([{ kind: 'turret', x: 220, y: 240 }]);
+      const p = world.player;
+      p.x = 200;
+      p.grounded = true;
+      if (crouched) {
+        p.crouched = true;
+        p.height = CROUCH_HEIGHT;
+        p.y = 256 - CROUCH_HEIGHT / 2;
+      } else {
+        p.crouched = false;
+        p.height = PLAYER_HEIGHT;
+        p.y = 256 - PLAYER_HEIGHT / 2;
+      }
+      let fired = false;
+      let hit = false;
+      for (let tick = 0; tick < 220; tick++) {
+        updateEnemies(world, FIXED_DT);
+        if (activeEnemyBolts(world).length > 0) fired = true;
+        updateProjectiles(world, FIXED_DT);
+        if (world.player.health < PLAYER_MAX_HEALTH) {
+          hit = true;
+          break;
+        }
+      }
+      return { fired, hit };
+    }
+    const standing = run(false);
+    const crouched = run(true);
+    expect(standing.fired).toBe(true);
+    expect(standing.hit).toBe(true);
+    expect(crouched.fired).toBe(true);
+    expect(crouched.hit).toBe(false);
+  });
+
+  it('dodges reliably at realistic ranges (128–239 px) on both sides with extreme jitter seeds', () => {
+    const seeds = extremeJitterSeeds();
+    const distances = [128, 200, 239];
+    const playerX = 480;
+    const turretY = 256 - ENEMY_TUNING.turret.height / 2;
+    for (const distance of distances) {
+      for (const side of [-1, 1] as const) {
+        const turretX = playerX + side * distance;
+        for (const seed of seeds) {
+          const standing = shootAtPlayer({
+            playerX,
+            playerY: 256 - PLAYER_HEIGHT / 2,
+            crouched: false,
+            turretX,
+            turretY,
+            seed,
+          });
+          expect(
+            standing.fired,
+            `standing fired D=${distance} side=${side} seed=${seed}`,
+          ).toBe(true);
+          expect(
+            standing.hit,
+            `standing hit D=${distance} side=${side} seed=${seed}`,
+          ).toBe(true);
+
+          const crouched = shootAtPlayer({
+            playerX,
+            playerY: 256 - CROUCH_HEIGHT / 2,
+            crouched: true,
+            turretX,
+            turretY,
+            seed,
+          });
+          expect(
+            crouched.fired,
+            `crouched fired D=${distance} side=${side} seed=${seed}`,
+          ).toBe(true);
+          expect(
+            crouched.hit,
+            `crouched hit D=${distance} side=${side} seed=${seed}`,
+          ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('still hits an airborne standing player at chest height', () => {
+    const seeds = extremeJitterSeeds();
+    const playerX = 480;
+    const feetY = 180;
+    const turretY = 256 - ENEMY_TUNING.turret.height / 2;
+    for (const side of [-1, 1] as const) {
+      for (const seed of seeds) {
+        const result = shootAtPlayer({
+          playerX,
+          playerY: feetY - PLAYER_HEIGHT / 2,
+          crouched: false,
+          turretX: playerX + side * 128,
+          turretY,
+          seed,
+        });
+        expect(result.fired).toBe(true);
+        expect(result.hit, `airborne side=${side} seed=${seed}`).toBe(true);
+      }
+    }
   });
 
   it('maintains a consistent fire cadence over multiple shots', () => {

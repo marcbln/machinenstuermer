@@ -4,6 +4,9 @@
  * Wires PixiJS v8 app + renderer, procedural parallax/particles/effects/HUD,
  * menus, input manager, fixed-step 60 Hz simulation accumulator (with hitstop),
  * Web Audio SFX event mapping, and the title -> play -> receipt -> reset loop.
+ * While on the title screen the real simulation runs in attract mode behind
+ * the marquee, driven by the title demo director (silent, looping); starting
+ * the game resets to a pristine run.
  */
 
 import { Application, TextureStyle } from 'pixi.js';
@@ -17,9 +20,13 @@ import {
   VIEW_W,
 } from './core/constants';
 import { InputManager, createEmptyInputSnapshot } from './core/input';
+import { CHECKPOINT_TUNING } from './data/tuning';
 import type { EnemyMode, GearMode, WorldState } from './sim/types';
 import { createWorld, resetWorld, step } from './sim/step';
+import { createTitleDemo } from './sim/demo';
 import { getTextures, destroyTextures } from './render/textures';
+import { loadBakedSprites } from './render/bakedSprites';
+import type { BakedSpriteSet } from './render/bakedSprites';
 import { createParticleSystem, particleTexturesFromAtlas } from './render/particles';
 import { createParallax } from './render/parallax';
 import { createEffects } from './render/effects';
@@ -36,13 +43,28 @@ import type { SfxName } from './audio/audio';
 
 type GameState = 'title' | 'playing' | 'paused';
 
-function applyViewportScale(canvas: HTMLCanvasElement): void {
-  const scale = Math.max(
-    1,
-    Math.floor(Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)),
-  );
-  canvas.style.width = `${VIEW_W * scale}px`;
-  canvas.style.height = `${VIEW_H * scale}px`;
+const MAX_DEVICE_PIXEL_RATIO = 2;
+
+interface ViewportMetrics {
+  readonly cssW: number;
+  readonly cssH: number;
+  readonly dpr: number;
+  readonly backingW: number;
+  readonly backingH: number;
+}
+
+function measureViewport(): ViewportMetrics {
+  const cssW = Math.max(1, Math.round(window.innerWidth || VIEW_W));
+  const cssH = Math.max(1, Math.round(window.innerHeight || VIEW_H));
+  const rawDpr = Number.isFinite(window.devicePixelRatio) ? window.devicePixelRatio : 1;
+  const dpr = Math.max(1, Math.min(MAX_DEVICE_PIXEL_RATIO, rawDpr));
+  return {
+    cssW,
+    cssH,
+    dpr,
+    backingW: Math.max(1, Math.round(cssW * dpr)),
+    backingH: Math.max(1, Math.round(cssH * dpr)),
+  };
 }
 
 async function boot(): Promise<void> {
@@ -51,10 +73,17 @@ async function boot(): Promise<void> {
   const host = document.getElementById('game');
   if (!host) throw new Error('machinenstuermer: missing #game host');
 
+  // Canvas CSS fills the viewport (100vw x 100vh); backing store matches CSS
+  // pixels x devicePixelRatio (capped at 2) so the browser never upscales a
+  // low-res bitmap. Renderer viewports use the hybrid layout: cover-scaled
+  // sky/parallax backdrop filling the whole canvas, fit-scaled + masked
+  // 480x270 playfield scene, and fit-scaled HUD safe area (dims cover the
+  // full backing canvas via setDimExtent).
+  const initialMetrics = measureViewport();
   const app = new Application();
   await app.init({
-    width: VIEW_W,
-    height: VIEW_H,
+    width: initialMetrics.backingW,
+    height: initialMetrics.backingH,
     antialias: false,
     roundPixels: true,
     resolution: 1,
@@ -65,36 +94,71 @@ async function boot(): Promise<void> {
 
   const canvasEl = app.canvas as HTMLCanvasElement;
   host.appendChild(canvasEl);
-  const onResize = (): void => applyViewportScale(canvasEl);
-  window.addEventListener('resize', onResize);
-  applyViewportScale(canvasEl);
+  canvasEl.style.width = '100vw';
+  canvasEl.style.height = '100vh';
 
   // -------------------------------------------------------------------------
   // Scene systems (textures -> particles/effects/parallax -> renderer -> HUD)
   // -------------------------------------------------------------------------
   const textures = getTextures();
+  // Preload spriteforge schema-2 atlases from public/baked/ before the first
+  // frame. Any missing/invalid atlas degrades silently to procedural art; the
+  // loader never rejects, so boot works offline and from dist/ alike.
+  let baked: BakedSpriteSet | null = null;
+  try {
+    baked = await loadBakedSprites();
+  } catch {
+    baked = null;
+  }
+  // Falling snow disabled: no snow particles emitted/pre-filled and no
+  // foreground parallax snow sheets (all other pools and parallax layers stay).
   const particles = createParticleSystem({
     textures: particleTexturesFromAtlas(textures),
+    snowRate: 0,
+    snowPrefill: 0,
   });
-  const parallax = createParallax();
+  const parallax = createParallax({ snowIntensity: 0, autoDriftSpeed: 0 });
   const effects = createEffects({ textures, particles });
-  const renderer = createRenderer(app, { textures, particles, parallax, effects });
+  const renderer = createRenderer(app, { textures, particles, parallax, effects, baked });
+
   const font = getPixelFont();
   const hud = createHud({ font });
   const menus = createMenus(font);
   renderer.layers.hud.addChild(hud.root, menus.root);
+
+  const applyBackingResize = (): void => {
+    const metrics = measureViewport();
+    renderer.resize(metrics.backingW, metrics.backingH);
+    // Full-canvas dim extents in HUD-local (480x270 fit) units so title/pause/
+    // receipt dims cover the outer backdrop strips on non-16:9 viewports too.
+    const fit = Math.min(metrics.backingW / VIEW_W, metrics.backingH / VIEW_H);
+    hud.setDimExtent(metrics.backingW / fit, metrics.backingH / fit);
+    menus.setDimExtent(metrics.backingW / fit, metrics.backingH / fit);
+  };
+  const onResize = (): void => applyBackingResize();
+  window.addEventListener('resize', onResize);
+  applyBackingResize();
 
   // -------------------------------------------------------------------------
   // Audio + input
   // -------------------------------------------------------------------------
   const audio = getAudioSystem();
   attachAudioUnlockListeners();
+  // `gameState` lives up here so playSfx can mute the attract-mode self-test:
+  // the title demo runs the real sim silently (audio also stays locked until
+  // the first user gesture); gameplay/pause SFX are unchanged.
+  let gameState: GameState = 'title';
   const playSfx = (name: SfxName): void => {
+    if (gameState === 'title') return;
     audio.playSfx(name);
   };
 
   const input = new InputManager({ autoAttach: true, enableGamepad: true });
   const inputSnapshot = createEmptyInputSnapshot();
+  // Attract-mode title demo: director drives a reused input snapshot (no
+  // per-tick allocations) while gameState === 'title'.
+  const titleDemo = createTitleDemo();
+  const demoInput = createEmptyInputSnapshot();
 
   // -------------------------------------------------------------------------
   // Simulation + event diff tracking
@@ -116,10 +180,13 @@ async function boot(): Promise<void> {
 
   let accumulator = 0;
   let hitstopFrames = 0;
-  let gameState: GameState = 'title';
+  let demoHoldTicks = 0;
   let pointerAction = false;
   let spaceAction = false;
   let destroyed = false;
+
+  /** Fixed-step ticks to hold the finished demo moment before looping (~0.8 s). */
+  const TITLE_DEMO_HOLD_TICKS = 48;
 
   const resetTracking = (): void => {
     prevShotsFired = world.stats.shotsFired;
@@ -140,6 +207,43 @@ async function boot(): Promise<void> {
     prevVital = Math.max(0, Math.ceil(world.player.health)) + Math.max(0, Math.round(world.player.armor));
   };
   resetTracking();
+
+  const resetDemoInput = (): void => {
+    demoInput.moveX = 0;
+    demoInput.moveY = 0;
+    demoInput.aimX = 1;
+    demoInput.aimY = 0;
+    demoInput.fire = false;
+    demoInput.jump = false;
+    demoInput.dash = false;
+    demoInput.clog = false;
+    demoInput.grapple = false;
+    demoInput.lockAim = false;
+    demoInput.jumpPressed = false;
+    demoInput.dashPressed = false;
+    demoInput.clogPressed = false;
+    demoInput.grapplePressed = false;
+    demoInput.interactPressed = false;
+  };
+
+  /**
+   * Reset the attract-mode loop (and any finished/partial run) to a pristine
+   * room: world, event trackers, pools/effects/renderer/hud, demo director
+   * and demo input, plus hold/hitstop timers. Shared by the title loop reset
+   * and startGame() so a run started from the title always begins clean.
+   */
+  const resetTitleDemo = (): void => {
+    resetWorld(world, PHASE0_SEED);
+    resetTracking();
+    particles.reset();
+    effects.reset();
+    renderer.reset();
+    hud.reset();
+    titleDemo.reset();
+    resetDemoInput();
+    demoHoldTicks = 0;
+    hitstopFrames = 0;
+  };
 
   const triggerHitstop = (frames: number): void => {
     const clamped = Math.min(5, Math.max(0, Math.floor(frames)));
@@ -288,11 +392,15 @@ async function boot(): Promise<void> {
   const startGame = (): void => {
     if (gameState !== 'title') return;
     gameState = 'playing';
+    // Starting from the attract loop always begins a pristine run: clear the
+    // demo world/pools/director state (spawn, full HP, unpunched clock, zero
+    // stats, no leftover FX/shake) before the first play tick.
+    resetTitleDemo();
     menus.setMode('none');
     hud.root.visible = true;
     accumulator = 0;
     hitstopFrames = 0;
-    // Flush menu key presses so starting via Space does not jump.
+    // Flush menu key presses / pad latches so starting does not jump or punch.
     input.pollInto(inputSnapshot);
     void audio.unlock();
   };
@@ -366,11 +474,17 @@ async function boot(): Promise<void> {
     if (destroyed) return;
     const rawFrameDt = Math.min(ticker.deltaMS / 1000, MAX_FRAME_DT);
 
+    // Poll the gamepad once per rendered frame so pad UI actions work in
+    // title/pause/receipt states too (does not consume latches; edge-safe
+    // alongside the per-fixed-tick pollInto sampling).
+    input.sampleUiFrame();
+
     // Consume menu/UI latches (once per rendered frame; gameplay snapshot
-    // polling happens once per fixed sim tick below). Enter sets both
-    // startLatched and interactLatched: startLatched is consumed here (so a
-    // punch Enter cannot also dismiss the receipt next frame), while
-    // interactPressed is consumed by pollInto on the fixed sim tick.
+    // polling happens once per fixed sim tick below). Keyboard Enter sets
+    // start + interact; pad Start sets start + pause; pad A sets jump + start
+    // + interact. startLatched is consumed here (so an A/Enter punch cannot
+    // also dismiss the receipt next frame), while interactPressed is consumed
+    // by pollInto on the fixed sim tick.
     const startPressed = input.consumeStartPressed();
     const pausePressed = input.consumePausePressed();
     const resetPressed = input.consumeResetPressed();
@@ -382,6 +496,41 @@ async function boot(): Promise<void> {
     if (gameState === 'title') {
       if (startPressed || spacePressed || clicked) {
         startGame();
+      } else {
+        // Attract mode: run the real 60 Hz simulation behind the title
+        // marquee, driven by the title demo director (SFX suppressed above).
+        // Effects/particles/shake/parallax all work so the self-test looks
+        // alive; hitstop freezes the sim exactly like gameplay.
+        accumulator += rawFrameDt;
+        let steps = 0;
+        while (accumulator >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
+          accumulator -= FIXED_DT;
+          steps += 1;
+          if (demoHoldTicks > 0) {
+            // Hold the completed moment (punch/receipt FX) briefly, then
+            // reset the attract loop and start over.
+            demoHoldTicks -= 1;
+            if (demoHoldTicks <= 0) {
+              resetTitleDemo();
+              accumulator = 0;
+              break;
+            }
+            continue;
+          }
+          if (hitstopFrames > 0) {
+            hitstopFrames -= 1;
+            continue;
+          }
+          titleDemo.poll(world, demoInput);
+          step(world, demoInput, FIXED_DT);
+          processStepEvents();
+          if (titleDemo.isComplete(world) || world.phase === 'receipt') {
+            demoHoldTicks = TITLE_DEMO_HOLD_TICKS;
+          }
+        }
+        if (steps >= MAX_STEPS_PER_FRAME) {
+          accumulator = Math.min(accumulator, FIXED_DT);
+        }
       }
     } else if (gameState === 'paused') {
       if (pausePressed || clicked || startPressed) {
@@ -411,6 +560,20 @@ async function boot(): Promise<void> {
             continue;
           }
           input.pollInto(inputSnapshot);
+          // A = jump + punch: when the punch is in reach, consume the press
+          // as a pure interact (no jump) so the jump displacement can never
+          // carry the player out of the checkpoint radius before step()'s
+          // post-movement punch check. Away from the clock A still jumps.
+          if (
+            inputSnapshot.interactPressed === true &&
+            world.player.alive &&
+            Math.hypot(
+              world.player.x - world.checkpoint.x,
+              world.player.y - world.checkpoint.y,
+            ) <= CHECKPOINT_TUNING.interactRadius
+          ) {
+            inputSnapshot.jumpPressed = false;
+          }
           step(world, inputSnapshot, FIXED_DT);
           processStepEvents();
         }
@@ -445,6 +608,7 @@ async function boot(): Promise<void> {
       app.ticker.remove(onTick);
       renderer.reset();
       app.destroy({ releaseGlobalResources: true });
+      baked?.destroy();
       destroyTextures();
       destroyPixelFont();
       destroyAudioSystem();

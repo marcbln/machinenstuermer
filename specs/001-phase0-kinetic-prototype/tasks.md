@@ -84,7 +84,7 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 - [x] T105 [P] [Wave 3] [US1] [render-worker] Implement keyboard polling, key `preventDefault` for arrows/space, edge latch generation for `InputSnapshot`, and safe gamepad scaffold in `src/core/input.ts` (independent of sim implementation).
 - [x] T106 [Wave 3] [US1] [render-worker] Implement procedural pixel-art textures for tiles, player idle/run/jump/dash frames, and hazard/entity base sprites in `src/render/textures.ts` (nearest-neighbor, crisp pixel silhouettes).
-- [x] T107 [Wave 3] [US1] [render-worker] Implement pooled particle infrastructure for brass casings, sparks, snow, and shards in `src/render/particles.ts` (fixed pools, recycled objects, no per-frame allocations).
+- [x] T107 [Wave 3] [US1] [render-worker] Implement pooled particle infrastructure for brass casings, sparks, shards, smoke (and optional polygon snow crystals, disabled by default) in `src/render/particles.ts` (fixed pools, recycled objects, no per-frame allocations).
 - [x] T108 [Wave 3] [US1] [render-worker] Implement muzzle flash, jump/dash sparks, and dash-deflect clang flash in `src/render/effects.ts`.
 
 **Checkpoint**: US1 simulation tests pass; input and base render layers are ready.
@@ -93,7 +93,7 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 ## Phase 4: User Story 2 — Pile-Driver Recoil Shotgun (Priority: P1)
 
-**Goal**: Multi-pellet shotgun blast that damages breakables and imparts strong recoil usable for upward recoil-surfing and sideways blasts.
+**Goal**: Multi-pellet shotgun blast that damages breakables and imparts a gentle controllable base recoil plus a strong upward recoil-surf when airborne and aiming down.
 
 **Independent Test**: Fire downward while airborne to launch upward; fire at crates/turret to destroy them; fire horizontally to push sideways.
 
@@ -156,18 +156,18 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 
 ## Phase 8: User Story 6 — Procedural Winter Night Presentation and Audio Feedback (Priority: P2)
 
-**Goal**: Crisp 480×270 pixel presentation, layered winter-2026 parallax/snow, pooled effects, bullet-pop layering, Web Audio SFX, menu flow, and bootstrapped fixed-step loop.
+**Goal**: Crisp full-bleed pixel presentation (fit-scaled 480×270 playfield + cover-filled parallax backdrop), layered winter-2026 parallax (snow deferred/polygon-only, static-when-idle), spriteforge-baked entity sprites with procedural fallback, pooled effects, bullet-pop layering, Web Audio SFX, menu flow, and bootstrapped fixed-step loop.
 
-**Independent Test**: Build and open at 1280×720; start game, verify crisp pixels/parallax/snow/pooled FX, bullets above smoky FX, HUD updates, and distinct synthesized SFX after first gesture.
+**Independent Test**: Build and open at 1280×720; start game, verify crisp full-bleed pixels/parallax/pooled FX (readable HUD, bullets above smoky FX), gamepad-only and keyboard controls, and distinct synthesized SFX after first gesture.
 
-- [x] T601 [P] [Wave 3] [US6] [render-worker] Implement 6-layer procedural winter-2026 twilight parallax and foreground snow in `src/render/parallax.ts`.
-- [x] T602 [Wave 3] [US6] [render-worker] Finalize procedural pixel textures for tiles, hazards, crates, turrets, checkpoint, bullets, and palette-consistent silhouettes in `src/render/textures.ts`.
-- [x] T603 [Wave 3] [US6] [render-worker] Finalize pooled particle systems (casings, sparks, snow, shards, smoke) with fixed capacities and update/draw loops in `src/render/particles.ts`.
+- [x] T601 [P] [Wave 3] [US6] [render-worker] Implement 6-layer procedural winter-2026 twilight parallax (snow disabled/polygon-only; static-when-idle, movement-driven scroll, no 1-px dot speckle in moving layers) in `src/render/parallax.ts`.
+- [x] T602 [Wave 3] [US6] [render-worker] Finalize procedural pixel textures for tiles, hazards, crates, turrets, checkpoint, bullets, and palette-consistent silhouettes in `src/render/textures.ts`; wire spriteforge schema-2 atlases (`src/render/atlasRig.ts`, `src/render/bakedSprites.ts`) with per-asset procedural fallback.
+- [x] T603 [Wave 3] [US6] [render-worker] Finalize pooled particle systems (casings, sparks, shards, smoke; optional polygon snow crystals disabled by default) with fixed capacities and update/draw loops in `src/render/particles.ts`.
 - [x] T604 [Wave 3] [US6] [render-worker] Implement `src/render/renderer.ts`: PixiJS v8 `await app.init(...)`, `app.canvas`, `TextureStyle.defaultOptions.scaleMode = 'nearest'`, ordered layers (sky→parallax→tiles→decals→entities→fx→bulletLayer→foreground→hud), integer-rounded render coordinates, camera, shake, and hitstop visual response; bullets always above smoky FX.
 - [x] T605 [P] [Wave 3] [US6] [render-worker] Complete Web Audio procedural SFX in `src/audio/audio.ts` (distinct shoot, shotgun blast, clog clang/jam, explosion, jump, dash-deflect, punch-clock; unlock on first gesture; graceful silence on failure).
 - [x] T606 [P] [Wave 3] [US6] [render-worker] Implement title/PLAY prompt, pause/reset, and controls overlay in `src/ui/menus.ts`.
 - [x] T607 [Wave 3] [US6] [render-worker] Implement `src/main.ts`: bootstrap Pixi app, input polling, audio unlock, fixed-step accumulator (clamped frame delta ≤ 0.05 s, `FIXED_DT = 1/60`), step simulation, render, and reset loop. Depends on Wave 2 `src/sim/step.ts`.
-- [x] T608 [Wave 3] [US6] [render-worker] Finalize `index.html` fullscreen black host, centered pixelated canvas CSS (`image-rendering: pixelated; image-rendering: crisp-edges;`), letterboxing fit, and zero-scroll page behavior.
+- [x] T608 [Wave 3] [US6] [render-worker] Finalize `index.html` full-bleed black host, edge-to-edge pixelated canvas CSS (`image-rendering: pixelated; image-rendering: crisp-edges;`), native-resolution backing (DPR cap 2), fit-scaled playfield + cover-filled backdrop, HUD safe area, and zero-scroll page behavior.
 
 **Checkpoint**: Bootstrapped game renders and runs with audio/UI/presentation; bullets visually pop above FX.
 
@@ -190,10 +190,21 @@ Single project at repository root: `src/`, `tests/`, `index.html`, `vite.config.
 **Purpose**: End-to-end browser verification, constitution audit, and Phase 0 exit playtest handoff.
 
 - [x] T801 [P] [Wave 4] [US1–US6] [qa-verifier] Implement Playwright config in `tests/e2e/playwright.config.ts` (viewport 1280×720, baseURL `http://127.0.0.1:4173`, webServer `npx vite preview --port 4173`, screenshots/output under `test-results/`).
-- [x] T802 [Wave 4] [US1–US6] [qa-verifier] Implement `tests/e2e/smoke.spec.ts`: listen for `console.error`/`pageerror`, load app, click `PLAY`/press Enter, simulate movement/jump/fire/clog/grapple/dash inputs, assert zero errors, verify canvas CSS pixelated/integer scaling and no page scroll, capture gameplay screenshots to `test-results/screenshots/`.
+- [x] T802 [Wave 4] [US1–US6] [qa-verifier] Implement `tests/e2e/smoke.spec.ts`: listen for `console.error`/`pageerror`, assert full-bleed native-res canvas (16:9 + 4:3), baked atlas 200s, keyboard and mocked gamepad-only flows (A start/jump/punch, no Select) with receipt staying open, crouch, static-when-idle parallax, baked-fallback (schema 1 HTTP 200), zero errors/scroll, and screenshots under `test-results/screenshots/`.
 - [x] T803 [Wave 4] [US1–US6] [qa-verifier] Run and report full gate: `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `npx playwright test -c tests/e2e/playwright.config.ts`; confirm zero console/page errors and provide screenshot paths.
 - [x] T804 [Wave 4] [US1–US6] [reviewer] Read-only audit of final diff against `.specify/memory/constitution.md` and `ai-docs/tech.md`: sim/render firewall, PixiJS v8 (no v7 APIs), pooling, bullet-above-FX order, test coverage, lean stack/no forbidden deps, Phase 0 scope discipline. Report Blockers/Warnings/Notes and approve or request changes.
 - [x] T805 [Wave 4] [US1–US6] [orchestrator] If QA or reviewer reports blockers, delegate fixes to the owning worker, re-run the full gate and audit until both sign off; then close Wave 2–4 tasks.
+- [x] T807 [Post-audit] [US1/US6] [sim-worker] Implement deterministic title-screen attract demo director `src/sim/demo.ts` + `tests/sim/demo.test.ts` (NST-3R offline firmware self-test: run/hop/duck-shoot crates+turret/dash/platform/grapple-yank drone/clog gear jam+explode/anchor/punch clock; pure, allocation-free, loop-safe; ~504 ticks).
+- [x] T808 [Post-audit] [US1] [sim-worker] Add Contra duck upgrades: headroom-checked pop-jump out of crouch + slow crawl (`CROUCH_SPEED = 42`) with tests across player/weapons/step/demo.
+- [x] T809 [Post-audit] [US1] [render-worker] Add 4-frame `crawl` clip to `unplugged-unit` spriteforge recipe, deterministically re-bake `public/baked/unplugged-unit`, update `public/baked/README.md`.
+- [x] T810 [Post-audit] [US1/US6] [render-worker] Wire attract-mode title (fixed-step real-sim demo, silent SFX, 48-tick hold + loop reset, pristine fresh run on start), compact top-band NST-3R title layout, and crawl clip selection/fallback in renderer.
+- [x] T811 [Post-audit] [US1/US6] [qa-verifier] Extend Playwright smoke for attract-mode motion + mid-demo fresh start, crawl/crouch-jump, updated title layout; rerun full gate (`tsc` / 13 files 178 Vitest / build / Playwright 8/8) and report.
+- [x] T812 [Post-audit] [US1/US6] [reviewer] Re-audit attract demo, duck/crawl/pop-jump, crawl clip, docs/bible and e2e; final APPROVE sign-off (QA gate green).
+- [x] T813 [Post-audit] [US1/US6] [orchestrator] Update bible/README/spec/quickstart/data-model/plan/tech for UNIT NST-3R lore, attract demo, combat duck/crawl/pop-jump, crawl clip; keep T806 open until human playtest.
+- [x] T814 [Post-audit] [US1/US6] [sim-worker] Enrich title attract demo with crawl → pop-jump opening and airborne downward recoil-surf beat (602 ticks ≈ 10.0 s) + tests asserting crawl/pop-jump/surf, deterministic loop and stats.
+- [x] T815 [Post-audit] [US1/US6] [render-worker] Update title-band and pause control hints for Down duck/crawl and Jump-while-down pop-jump (fit within 64/48-char lines, verified no truncation at 1280×720 / 1024×768).
+- [x] T816 [Post-audit] [US1/US6] [qa-verifier] Re-run full gate after demo enrichment + hint text update (`tsc` / 13 files 178 Vitest / build / Playwright 8/8, zero errors) and refresh screenshots.
+- [x] T817 [Post-audit] [US1/US6] [reviewer] Quick read-only re-audit of enriched demo + hints + docs/bible/tasks; final APPROVE sign-off.
 - [ ] T806 [Wave 4] [US1–US6] [orchestrator] Preserve verification artifacts/screenshots, present the built prototype to the user for the 10-minute Phase 0 playtest and exit gate, and STOP — do not start Stage 01 or Stages 02–06.
 
 **Checkpoint**: All four verification gates pass, reviewer approves, and user playtest is ready.

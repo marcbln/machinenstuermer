@@ -2,7 +2,10 @@
  * Playwright configuration for machinenstuermer Phase 0 (T801).
  *
  * Serves the built `dist/` bundle via `vite preview` on 127.0.0.1:4173 and runs
- * headless Chromium at 1280x720 (the canvas is 480x270 scaled 2x -> 960x540).
+ * headless Chromium at 1280x720. The canvas is full-bleed 100vw x 100vh
+ * (backing = CSS px x DPR capped at 2); the 480x270 playfield + HUD are
+ * fit-scaled and centered while the backdrop/parallax is cover-scaled behind.
+ * Suite also covers 1024x768 (4:3) and 1680x720 (21:9) viewports.
  * Run with:
  *   npx playwright test -c tests/e2e/playwright.config.ts
  *   npm run test:e2e
@@ -28,7 +31,7 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: 1,
-  timeout: 240_000,
+  timeout: 300_000,
   expect: {
     timeout: 15_000,
   },

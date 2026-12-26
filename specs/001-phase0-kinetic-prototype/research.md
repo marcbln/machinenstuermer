@@ -40,7 +40,7 @@
 
 ## R5. Pile-Driver recoil-shotgun model
 
-**Decision**: `src/sim/weapons.ts` spawns a fan of short-lived pellet projectiles from the player's aim direction, with high damage and a strong recoil impulse applied opposite aim (`player.vx/vy` adjusted) when fired. Fire cadence from `src/data/weapons.ts`. Downward shots launch the player upward; horizontal shots push sideways. Player movement damping and max recoil velocity keep control responsive.
+**Decision**: `src/sim/weapons.ts` spawns a fan of short-lived pellet projectiles from the player's aim direction, with high damage and a contextual recoil model: every shot applies a gentle opposite-aim base recoil (85 px/s) that is easy to counter with movement, and only an airborne shot aimed downward past `recoilSurfMinAimY` adds the strong upward surf impulse (255 px/s, mostly vertical). Fire cadence from `src/data/weapons.ts`. Downward airborne shots launch the player upward; horizontal shots nudge rather than fling. Player movement damping and max recoil velocity keep control responsive.
 
 **Rationale**: Recoil is a mobility verb (recoil-surfing); deterministic impulses in sim make the feel tunable via data tables and testable (`player.vy` changes sign/delta on downward fire).
 
@@ -64,7 +64,7 @@
 
 ## R9. Procedural textures, parallax, pooling, and layer order
 
-**Decision**: `src/render/textures.ts` generates crisp pixel-art textures procedurally at boot (offscreen canvas / Graphics) with nearest sampling. Layer stack follows tech.md §4: `skyLayer`, `parallaxFar/Mid/Near`, `worldTiles`, `decalLayer`, `entityLayer`, `fxLayer`, `bulletLayer`, `foregroundParallax`, `hudLayer`. Bullets always render above smoky FX in reserved hot acid-yellow/magenta/white-core crimson. `src/render/particles.ts` uses fixed-size pools for casings, sparks, snow, and shards; no per-frame allocations. `ParticleContainer`/recycled sprites are preferred.
+**Decision**: `src/render/textures.ts` generates crisp pixel-art textures procedurally at boot (offscreen canvas / Graphics) with nearest sampling as the fallback and for tiles/parallax/FX; entity and prop sprites are baked by sibling `spriteforge` recipes into schema-2 atlases (`public/baked/`, loaded via `src/render/atlasRig.ts` + `bakedSprites.ts`). Layer stack follows tech.md §4: `skyLayer`, `parallaxFar/Mid/Near`, `worldTiles`, `decalLayer`, `entityLayer`, `fxLayer`, `bulletLayer`, `foregroundParallax`, `hudLayer`. Bullets always render above smoky FX in reserved hot acid-yellow/magenta/white-core crimson. `src/render/particles.ts` uses fixed-size pools for casings, sparks, shards, and smoke (optional polygon snow crystals, disabled by default); no per-frame allocations. `ParticleContainer`/recycled sprites are preferred.
 
 **Rationale**: Satisfies constitution Principles II/III and spec FR-011/FR-012 while delivering a cohesive winter-2026 look without external assets.
 
@@ -82,7 +82,7 @@
 
 ## Open Questions Resolved
 
-- **Gamepad support in Phase 0?** Scaffold polling interface only; keyboard is required for the Phase 0 gate.
+- **Gamepad support in Phase 0?** Required — gamepad-only play (A/B/X/Y + Start, no Select) is the primary Phase 0 playtest path; keyboard is fully supported as an equivalent path.
 - **Persistence?** Not required for Phase 0; save module deferred to later phases.
 - **Timeline-Snap, emotions, co-op?** Deferred behind Phase 0 exit gate per Principle V.
 - **Exact art palette?** Defined in `src/core/constants.ts` from bible's winter-2026 twilight direction; reserved threat colors locked for bullets.

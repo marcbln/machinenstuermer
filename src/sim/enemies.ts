@@ -53,8 +53,12 @@ export function updateEnemies(world: WorldState, dt: number): void {
     if (!player.alive) continue;
 
     const tuning = ENEMY_TUNING.turret;
+    // Aim at standing chest height (feet - aimOffset) so ducking passes under
+    // turret fire while a standing player is still hit.
+    const playerFeetY = player.y + player.height / 2;
+    const targetY = playerFeetY - tuning.aimOffset;
     const dx = player.x - enemy.x;
-    const dy = player.y - enemy.y;
+    const dy = targetY - enemy.y;
     const dist = Math.hypot(dx, dy);
     if (dist > tuning.range) continue;
     if (dist > 1e-6) {

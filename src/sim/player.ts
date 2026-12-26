@@ -26,8 +26,9 @@ import {
   PLAYER_RUN_SPEED,
   PLAYER_WIDTH,
 } from '../core/constants';
+import { CROUCH_HEIGHT, CROUCH_SPEED } from '../data/tuning';
 import { createGrappleState } from './grapple';
-import { moveBody } from './physics';
+import { aabbOverlapsSolid, moveBody } from './physics';
 import type {
   InputSnapshot,
   PlayerState,
@@ -50,6 +51,7 @@ export function createPlayerState(spawn: Vec2 = { x: 0, y: 0 }): PlayerState {
     aimY: 0,
     grounded: false,
     onOneWay: false,
+    crouched: false,
     coyoteTimer: 0,
     jumpBufferTimer: 0,
     jumpHeld: false,
@@ -147,13 +149,49 @@ export function updatePlayer(
   if (p.grounded && p.vy < 0) p.grounded = false;
 
   // -----------------------------------------------------------------------
-  // Aim & facing (8-way normalized)
+  // Contra-style crouch transition (before aim/jump/dash/physics)
+  // -----------------------------------------------------------------------
+  const wantsDown = input.moveY > 0.5;
+  const feetBefore = p.y + p.height / 2;
+  let targetCrouched = p.crouched;
+  if (p.grounded && wantsDown && !p.onOneWay) {
+    targetCrouched = true;
+  } else if (!wantsDown || !p.grounded) {
+    targetCrouched = false;
+  }
+  if (targetCrouched) {
+    if (!p.crouched || p.height !== CROUCH_HEIGHT) {
+      p.crouched = true;
+      p.height = CROUCH_HEIGHT;
+      p.y = feetBefore - p.height / 2;
+    }
+  } else if (p.crouched) {
+    // Stand only when there is standing headroom at the same feet position.
+    const canStand = !aabbOverlapsSolid(
+      world.tileMap,
+      p.x,
+      feetBefore - PLAYER_HEIGHT / 2,
+      p.width,
+      PLAYER_HEIGHT,
+    );
+    if (canStand) {
+      p.crouched = false;
+      p.height = PLAYER_HEIGHT;
+      p.y = feetBefore - p.height / 2;
+    }
+  }
+
+  // -----------------------------------------------------------------------
+  // Aim & facing (8-way normalized; crouch forces horizontal facing aim)
   // -----------------------------------------------------------------------
   const aimSnapped = snapAim8(input.aimX, input.aimY);
   if (input.moveX !== 0) {
     p.facing = input.moveX < 0 ? -1 : 1;
   }
-  if (aimSnapped) {
+  if (p.crouched) {
+    p.aimX = p.facing;
+    p.aimY = 0;
+  } else if (aimSnapped) {
     p.aimX = aimSnapped.x;
     p.aimY = aimSnapped.y;
     if (Math.abs(aimSnapped.x) > 1e-6) {
@@ -188,13 +226,35 @@ export function updatePlayer(
 
   let jumped = false;
   if (p.jumpBufferTimer > 0 && p.coyoteTimer > 0) {
-    p.vy = -PLAYER_JUMP_SPEED;
-    p.grounded = false;
-    p.onOneWay = false;
-    p.coyoteTimer = 0;
-    p.jumpBufferTimer = 0;
-    p.jumpHeld = true;
-    jumped = true;
+    // Crouched jumps ("crunch mode") are allowed only when standing headroom
+    // is clear at the current feet position; otherwise stay ducked and clear
+    // the buffer so it can never auto-jump later.
+    const feetY = p.y + p.height / 2;
+    const headroomClear =
+      !p.crouched ||
+      !aabbOverlapsSolid(
+        world.tileMap,
+        p.x,
+        feetY - PLAYER_HEIGHT / 2,
+        p.width,
+        PLAYER_HEIGHT,
+      );
+    if (headroomClear) {
+      if (p.crouched) {
+        p.crouched = false;
+        p.height = PLAYER_HEIGHT;
+        p.y = feetY - p.height / 2;
+      }
+      p.vy = -PLAYER_JUMP_SPEED;
+      p.grounded = false;
+      p.onOneWay = false;
+      p.coyoteTimer = 0;
+      p.jumpBufferTimer = 0;
+      p.jumpHeld = true;
+      jumped = true;
+    } else {
+      p.jumpBufferTimer = 0;
+    }
   }
   if (!input.jump && p.jumpHeld && p.vy < 0) {
     p.vy = Math.min(0, p.vy + PLAYER_JUMP_CUT_SPEED);
@@ -203,9 +263,14 @@ export function updatePlayer(
   p.jumpHeld = input.jump;
 
   // -----------------------------------------------------------------------
-  // Dash state
+  // Dash state (dash is suppressed while crouched)
   // -----------------------------------------------------------------------
-  if (input.dashPressed && p.dashCooldown <= 0 && p.dashTimer <= 0) {
+  if (
+    !p.crouched &&
+    input.dashPressed &&
+    p.dashCooldown <= 0 &&
+    p.dashTimer <= 0
+  ) {
     let dx = p.aimX;
     let dy = p.aimY;
     const len = Math.hypot(dx, dy);
@@ -221,7 +286,7 @@ export function updatePlayer(
     p.dashTimer = DASH_DURATION;
     p.dashCooldown = DASH_COOLDOWN;
   }
-  const dashing = p.dashTimer > 0;
+  const dashing = p.dashTimer > 0 && !p.crouched;
 
   // -----------------------------------------------------------------------
   // Horizontal acceleration / friction & gravity
@@ -230,16 +295,32 @@ export function updatePlayer(
     p.vx = p.dashDirX * DASH_SPEED;
     p.vy = p.dashDirY * DASH_SPEED;
   } else {
-    const move = clamp(input.moveX, -1, 1);
-    if (Math.abs(move) > 0.01) {
-      const target = move * PLAYER_RUN_SPEED;
-      const accel =
-        (p.grounded ? PLAYER_RUN_ACCEL : PLAYER_AIR_ACCEL) * dt;
-      p.vx = approach(p.vx, target, accel);
+    if (p.crouched) {
+      // Crawl mode: slow movement left/right with ground accel/friction,
+      // bounded to CROUCH_SPEED; no input still ducks stationary.
+      const move = clamp(input.moveX, -1, 1);
+      if (Math.abs(move) > 0.01) {
+        p.vx = approach(
+          p.vx,
+          move * CROUCH_SPEED,
+          PLAYER_RUN_ACCEL * dt,
+        );
+      } else {
+        p.vx = approach(p.vx, 0, PLAYER_GROUND_FRICTION * dt);
+      }
+      p.vx = clamp(p.vx, -CROUCH_SPEED, CROUCH_SPEED);
     } else {
-      const friction =
-        (p.grounded ? PLAYER_GROUND_FRICTION : PLAYER_AIR_FRICTION) * dt;
-      p.vx = approach(p.vx, 0, friction);
+      const move = clamp(input.moveX, -1, 1);
+      if (Math.abs(move) > 0.01) {
+        const target = move * PLAYER_RUN_SPEED;
+        const accel =
+          (p.grounded ? PLAYER_RUN_ACCEL : PLAYER_AIR_ACCEL) * dt;
+        p.vx = approach(p.vx, target, accel);
+      } else {
+        const friction =
+          (p.grounded ? PLAYER_GROUND_FRICTION : PLAYER_AIR_FRICTION) * dt;
+        p.vx = approach(p.vx, 0, friction);
+      }
     }
     if (!p.grounded && !jumped) {
       p.vy = Math.min(PLAYER_MAX_FALL_SPEED, p.vy + PLAYER_GRAVITY * dt);
@@ -253,7 +334,7 @@ export function updatePlayer(
   // -----------------------------------------------------------------------
   const res = moveBody(world.tileMap, p, dt, {
     conveyors: world.conveyors,
-    dropThrough: input.moveY > 0.5,
+    dropThrough: wantsDown,
   });
   if (res.hitLeft && p.vx < 0) p.vx = 0;
   if (res.hitRight && p.vx > 0) p.vx = 0;
@@ -268,7 +349,25 @@ export function updatePlayer(
     p.onOneWay = false;
   }
 
-  if (dashing) {
+  // Airborne (including conveyor-pushed off a ledge or one-way drop) stands up
+  // as soon as standing headroom is clear.
+  if (!p.grounded && p.crouched) {
+    const feetY = p.y + p.height / 2;
+    const canStand = !aabbOverlapsSolid(
+      world.tileMap,
+      p.x,
+      feetY - PLAYER_HEIGHT / 2,
+      p.width,
+      PLAYER_HEIGHT,
+    );
+    if (canStand) {
+      p.crouched = false;
+      p.height = PLAYER_HEIGHT;
+      p.y = feetY - p.height / 2;
+    }
+  }
+
+  if (p.dashTimer > 0) {
     p.dashTimer = Math.max(0, p.dashTimer - dt);
   }
   // Deflect window is active only while dash frames remain after this tick.

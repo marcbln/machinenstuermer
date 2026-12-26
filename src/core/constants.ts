@@ -173,3 +173,84 @@ export const UI_PALETTE = {
   receiptInk: 0x1a1a1a,
   receiptShadow: 0xb9ad95,
 } as const;
+
+/**
+ * Additive high-density art palette: richer multi-tone ramps derived from the
+ * winter-2026 twilight, threat, and UI palettes above. Purely extra tones for
+ * procedural shading (no existing palette values are changed).
+ */
+export const ART_PALETTE = {
+  // Night sky / atmosphere
+  midnight: 0x050815,
+  indigoDeep: 0x0d1330,
+  indigoMid: 0x1b2657,
+  indigoLight: 0x33427e,
+  violetMid: 0x5d4798,
+  violetLight: 0x8d6dc4,
+  magentaDusk: 0xa04b86,
+  roseDusk: 0xd7677e,
+  amberHorizon: 0xf09a62,
+  amberSoft: 0xffc67a,
+  amberHot: 0xffe3a6,
+  // Snow & ice tones
+  snowWhite: 0xffffff,
+  snowIce: 0xf2f7ff,
+  snowBlue: 0xc4d7f7,
+  snowMid: 0x93aae0,
+  snowDeep: 0x657cbb,
+  snowDusk: 0x414f86,
+  // Steel / machinery
+  steelOutline: 0x0c1220,
+  steelDark: 0x20283f,
+  steelMid: 0x4b5874,
+  steelLight: 0x8c9bb8,
+  steelHi: 0xd9e4f5,
+  // Brass / copper
+  brassDark: 0x6a4618,
+  brassMid: 0xbb8938,
+  brassLight: 0xecc45f,
+  brassHi: 0xfff2b8,
+  copperDark: 0x592a20,
+  copperMid: 0x9c4c2f,
+  copperLight: 0xd67e45,
+  copperHi: 0xffb680,
+  // Wood / rust
+  woodDark: 0x281a1a,
+  woodMid: 0x563624,
+  woodLight: 0x8b5a36,
+  woodHi: 0xb98352,
+  // Moss
+  mossDark: 0x1c3a2e,
+  mossMid: 0x3f6b52,
+  mossLight: 0x74a67f,
+  // Emerald tech
+  emeraldDark: 0x0c4638,
+  emeraldMid: 0x1a8f62,
+  emeraldBright: 0x8affc8,
+  // Crimson / cyan hero tones
+  crimsonDark: 0x741b2a,
+  crimsonMid: 0xb92b3d,
+  crimsonBright: 0xff6b7a,
+  crimsonHi: 0xffc2c9,
+  cyanDark: 0x145c6b,
+  cyanMid: 0x36c9d8,
+  cyanLight: 0x9ef7ff,
+  cyanHi: 0xe8feff,
+  // Skin / jacket / leather
+  skinDark: 0x9e6547,
+  skinMid: 0xd9a077,
+  skinLight: 0xffd7b0,
+  jacketDark: 0x333f2f,
+  jacketLight: 0x98a67f,
+  jacketHi: 0xc3cfa5,
+  leatherDark: 0x241d22,
+  leatherMid: 0x423338,
+  leatherLight: 0x6c565a,
+  // Threat derived highlights (reserved for enemy shots/hazards only)
+  yellowHi: 0xffffc8,
+  yellowDark: 0xa89a12,
+  magentaHi: 0xffc8f5,
+  magentaDark: 0x8a1975,
+  crimsonThreatHi: 0xffb0b8,
+  crimsonThreatDark: 0x8f0f1d,
+} as const;

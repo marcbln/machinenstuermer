@@ -31,7 +31,7 @@ As a player, I want immediate, precise control of my rebel — running, jumping 
 
 ### User Story 2 - Pile-Driver Recoil Shotgun (Priority: P1)
 
-As a player, I want a shotgun blast so violent that it kicks me through the air, so I can recoil-surf upward across shafts or blast sideways out of danger while shredding breakable test targets.
+As a player, I want the Pile-Driver to kick gently on normal shots but launch me upward when I fire downward while airborne, so I can recoil-surf across shafts without fighting the gun on every shot, while shredding breakable test targets.
 
 **Why this priority**: The Pile-Driver is the signature "unplugged rebellion" weapon and the clearest proof that recoil can be a mobility verb, not just a stat penalty.
 
@@ -103,17 +103,17 @@ As a player, I want a single compact test room filled with conveyor hazards, bre
 
 ### User Story 6 - Procedural Winter Night Presentation and Audio Feedback (Priority: P2)
 
-As a player, I want the graybox test room to already feel like a vivid 2026 winter night — crisp pixel scaling, layered indigo snow parallax, glowing muzzle flashes, pooled brass casings, and punchy synthesized SFX — so that the prototype has unmistakable mood without waiting for final art.
+As a player, I want the graybox test room to already feel like a vivid 2026 winter night — crisp pixel scaling, layered indigo winter parallax, glowing muzzle flashes, pooled brass casings, and punchy synthesized SFX — so that the prototype has unmistakable mood without waiting for final art.
 
 **Why this priority**: Presentation sells the feel tests and catches rendering/audio regressions early, but it follows the core P1 verbs so gameplay tuning is never blocked by visuals.
 
-**Independent Test**: Run the built game at 1280×720, start play, and verify crisp pixelated rendering, layered winter parallax and snow, visible pooled shell casings and sparks, hot high-contrast enemy bullets above smoky effects, a readable HUD, and audible synthesized SFX after the first user gesture.
+**Independent Test**: Run the built game at 1280×720, start play, and verify crisp pixelated rendering, layered winter parallax, visible pooled shell casings and sparks, hot high-contrast enemy bullets above smoky effects, a readable HUD, and audible synthesized SFX after the first user gesture.
 
 **Acceptance Scenarios**:
 
-1. **Given** the game loads, **When** it renders at 1280×720, **Then** the 480×270 internal image scales with crisp nearest-neighbor pixels and letterboxing, never blurry interpolation.
+1. **Given** the game loads, **When** it renders at 1280×720, **Then** the 480×270 logical playfield fits fully within the viewport with crisp nearest-neighbor pixels (never blurry interpolation), while the backdrop fills the entire browser viewport edge-to-edge with no black bars.
 2. **Given** the player presses Play or any key, **When** audio unlocks, **Then** shoot, shotgun blast, clog clang/jam, explosion, jump, and punch-clock SFX are audible and distinct.
-3. **Given** many bullets, casings, sparks, and snow particles are active, **When** frames advance, **Then** effects are recycled/pooled and no frame stalls or runaway object counts occur.
+3. **Given** many bullets, casings, and sparks are active, **When** frames advance, **Then** effects are recycled/pooled and no frame stalls or runaway object counts occur.
 4. **Given** enemy bullets and smoky FX overlap on screen, **When** rendered, **Then** bullets use the reserved hot acid-yellow/magenta/crimson hierarchy and always draw clearly above smoky FX.
 5. **Given** the HUD is visible, **When** gameplay state changes, **Then** HP/armor, active weapon, clog state, Uptime %, and Downtime (€) update legibly.
 
@@ -129,27 +129,27 @@ As a player, I want the graybox test room to already feel like a vivid 2026 wint
 - Conveyor carries a breakable or player into a gear/solid wall: resolution is stable and never soft-locks.
 - All breakables destroyed and checkpoint punched: receipt still displays consistent totals; room can reset for repeated loops.
 - Audio context blocked before first gesture: game remains fully playable and silent until the first click/keypress; no errors thrown.
-- Window resize or letterboxing: canvas remains integer-pixel crisp and input coordinates stay aligned.
+- Window resize or different aspect ratios (4:3, 21:9): the full 480×270 playfield remains fully visible and crisp (fit-scaled), the backdrop/parallax fills any extra viewport area with no black bars, and input coordinates stay aligned.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The game MUST present a fixed logical 480×270 (16:9) pixel-art viewport scaled crisply into the browser with letterboxing and no interpolation blur.
+- **FR-001**: The game MUST present a fixed logical 480×270 (16:9) pixel-art playfield scaled crisply (nearest-neighbor, no interpolation blur) to fit fully inside the browser viewport, with the backdrop filling the whole viewport edge-to-edge (no letterbox bars) and the HUD inside a fit-scaled safe area.
 - **FR-002**: The game MUST run player movement and hazards in deterministic fixed 60 Hz simulation steps, independent of render frame rate, with frame-delta clamping to prevent tunneling.
-- **FR-003**: The player MUST be able to run, jump, aim in eight directions, use a snappy air/ground dash with a brief pellet-deflection window, and benefit from coyote time and jump buffering.
-- **FR-004**: The player MUST be able to fire the Pile-Driver Recoil Shotgun with a multi-pellet blast that damages breakable targets and imparts a strong opposite-direction impulse enabling upward recoil-surfing and sideways blasts.
+- **FR-003**: The player MUST be able to run, jump, aim in eight directions (with a Contra-style duck/crawl that shrinks the hitbox, moves slowly when Down + Left/Right is held, and can pop-jump straight out of duck with headroom checks), use a snappy air/ground dash with a brief pellet-deflection window, and benefit from coyote time and jump buffering.
+- **FR-004**: The player MUST be able to fire the Pile-Driver Recoil Shotgun with a multi-pellet blast that damages breakable targets and applies a gentle, controllable opposite-aim base recoil plus a strong upward surf impulse when airborne and aiming downward, enabling upward recoil-surfing without losing normal movement control.
 - **FR-005**: The player MUST be able to throw an indestructible Iron Clog that bounces, can be caught/reused, jams rotating gears on impact, then after a short delayed jam triggers sparks/swelling and a damaging chain explosion.
 - **FR-006**: The player MUST be able to fire an eight-direction Scrap-Whirl tow-chain grapple that attaches to valid anchors, supports swing/pull movement with clean release momentum, and yanks light test machines into damage range.
 - **FR-007**: The game MUST include one playable test room containing solid platforms/one-way ledges, a conveyor hazard, a rotating gear obstacle, breakable crates, at least one test turret/shooter, at least one light grapple-yank target, and a punch-clock checkpoint.
 - **FR-008**: Enemy/test projectiles MUST be readable in the reserved hot-threat palette and MUST NOT damage the player while actively dash-deflected.
 - **FR-009**: Destroying crates, turrets, jammed gears, or yanked machines MUST update deterministic destruction tallies; the punch-clock checkpoint MUST produce a receipt snapshot including Uptime %, System Latency, and Estimated Damage (€).
 - **FR-010**: Dying or resetting the test room MUST restore the player and room deterministically from the checkpoint without duplicated, orphaned, or stuck entities.
-- **FR-011**: The renderer MUST draw layered procedural winter-2026 twilight parallax, pixel snow, pooled brass casings, sparks, and destruction FX, with bullets always drawn above smoky FX.
+- **FR-011**: The renderer MUST draw layered procedural winter-2026 twilight parallax (static while idle, subtly movement-driven; falling snow deferred, polygon crystals if enabled), pooled brass casings, sparks, and destruction FX, with bullets always drawn above smoky FX.
 - **FR-012**: High-churn effects and projectiles MUST use pooled/recycled objects; no unbounded per-frame allocation or entity growth.
 - **FR-013**: The game MUST synthesize and play distinct Web Audio SFX for shooting, shotgun blast, clog clang/jam, explosion, jump, dash-deflect, and punch-clock, unlocking cleanly on the first user gesture and never throwing when audio is unavailable.
 - **FR-014**: The game MUST display a crisp HUD showing player health/armor, active weapon, Iron Clog availability, Uptime %, and Downtime (€).
-- **FR-015**: The game MUST start from a simple title/play prompt and support the documented keyboard controls for P1 (movement/aim, fire, jump, dash, clog, grapple, lock-aim) with page-scroll prevention for arrow/space keys.
+- **FR-015**: The game MUST start from a title screen playing a deterministic, looping attract-mode demo of the test room (the hero's offline firmware self-test, silent until first gesture), reset to a clean run when Start/A/click/Space/Enter is pressed, and support the documented keyboard and gamepad-only controls for P1 (movement/aim, duck/crawl/pop-jump, fire, jump, dash, clog, grapple, lock-aim, punch clock; no Select button required) with page-scroll prevention for arrow/space keys.
 - **FR-016**: The production build MUST work as a purely client-side static bundle with relative asset paths, zero backend, zero analytics, and zero console/page errors in a headless browser smoke run.
 - **FR-017**: The game MUST reset/loop the test room cleanly so a player can repeatedly move, destroy, jam, grapple, and re-punch the clock for extended playtesting.
 
@@ -176,13 +176,15 @@ As a player, I want the graybox test room to already feel like a vivid 2026 wint
 - **SC-004**: Grappling a marked anchor across the test gap transports the player across it and releasing preserves directional momentum; grappling the light target yanks and damages it.
 - **SC-005**: Destroying crates/turrets/gears and punching the punch-clock produces a receipt whose Estimated Damage (€) matches the destroyed-item tally with zero discrepancy.
 - **SC-006**: A 10-minute continuous play loop (movement, shooting, clog, grapple, hazard dodging, resets) runs at a steady 60 fps feel with no unbounded memory/object growth and no soft-locks.
-- **SC-007**: The built game passes a headless browser smoke run at 1280×720 with zero `console.error`/`pageerror` events and a captured screenshot showing crisp 480×270 pixel scaling, layered winter parallax, readable HUD, and high-contrast bullets above smoky FX.
+- **SC-007**: The built game passes a headless browser smoke run at 1280×720 with zero `console.error`/`pageerror` events and captured screenshots showing crisp full-bleed pixel presentation, layered winter parallax, readable HUD, and high-contrast bullets above smoky FX.
+- **SC-009**: The title screen runs a deterministic attract-mode demo (~10 s) showing run, crawl, pop-jump, duck-fire, airborne recoil-surf, dash, Iron Clog/gear sabotage, grapple and punch-clock, looping cleanly; pressing Start/A/Space/Enter/click yields a fresh run (spawn, full HP, unpunched clock, zero stats) with no demo state carried over.
 - **SC-008**: All simulation physics, weapon, jam, grapple, hazard, and receipt logic is covered by automated unit tests with a passing suite.
 
 ## Assumptions
 
 - Phase 0 intentionally uses procedural pixel textures and synthesized audio; final painted assets, music stems, and external tools (Aseprite/Godot/FMOD) are out of scope until Phase 1.
 - Only Player 1 solo play is required for Phase 0; local co-op, extra weapons, emotion buffs, Timeline-Snap, bosses, and stages 02–06 are deferred behind Phase 0 exit approval.
-- Keyboard input is the primary Phase 0 verification path; Gamepad API support may be scaffolded but is not required for the Phase 0 exit gate.
+- Gamepad input (A/B/X/Y face buttons + Start, no Select) is the primary Phase 0 playtest path; keyboard controls are fully supported as an equivalent path.
+- Entity/prop sprites come from sibling `../spriteforge` recipes baked into `public/baked/` (schema-2 atlases, deterministic re-bake); backgrounds, tiles, FX, and HUD remain procedural and every baked asset has a procedural fallback.
 - The game targets modern desktop browsers (Chrome/Chromium for verification) and static hosting with relative paths.
 - The Phase 0 test room is a single looping graybox arena, not a finished stage with authored progression or narrative.

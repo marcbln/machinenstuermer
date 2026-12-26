@@ -1,0 +1,450 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 54,
+    "sha256": "40d7fabd3ea191fd0c284464580dbe2b3248db05c23ee5272b43a7a5ade30486",
+    "width": 498
+  },
+  "clips": {
+    "root/fire": {
+      "duration": 0.1429,
+      "fps": 14,
+      "frames": [
+        "root/fire-0000",
+        "root/fire-0001",
+        "root/fire-0002"
+      ],
+      "loop": false,
+      "name": "fire",
+      "part": "root"
+    },
+    "root/idle": {
+      "duration": 0.5,
+      "fps": 4,
+      "frames": [
+        "root/idle-0000",
+        "root/idle-0001",
+        "root/idle-0002"
+      ],
+      "loop": true,
+      "name": "idle",
+      "part": "root"
+    },
+    "root/wreck": {
+      "duration": 0.5,
+      "fps": 6,
+      "frames": [
+        "root/wreck-0000",
+        "root/wreck-0001",
+        "root/wreck-0002",
+        "root/wreck-0003"
+      ],
+      "loop": false,
+      "name": "wreck",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/idle-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/idle-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 1,
+      "time": 0.25,
+      "w": 48,
+      "x": 50,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/idle-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 2,
+      "time": 0.5,
+      "w": 48,
+      "x": 100,
+      "y": 0
+    },
+    {
+      "clip": "fire",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/fire-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 150,
+      "y": 0
+    },
+    {
+      "clip": "fire",
+      "events": [
+        "fire"
+      ],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/fire-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 43,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 1,
+      "time": 0.0714,
+      "w": 48,
+      "x": 200,
+      "y": 0
+    },
+    {
+      "clip": "fire",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/fire-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 2,
+      "time": 0.1429,
+      "w": 48,
+      "x": 250,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/wreck-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 300,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/wreck-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 1,
+      "time": 0.1667,
+      "w": 48,
+      "x": 350,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/wreck-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 2,
+      "time": 0.3333,
+      "w": 48,
+      "x": 400,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 54,
+      "hitboxes": [
+        {
+          "h": 42,
+          "name": "body",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "name": "root/wreck-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 27,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 28
+        },
+        {
+          "name": "eye",
+          "x": 30,
+          "y": 28
+        }
+      ],
+      "tick": 3,
+      "time": 0.5,
+      "w": 48,
+      "x": 450,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 54,
+        "width": 48
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "7b049d71ee93be13723024befa8d715b0f3839568d9f37e9dd6fdbb2c057cad9"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "test-turret",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

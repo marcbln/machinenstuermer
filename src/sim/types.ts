@@ -164,6 +164,8 @@ export interface PlayerState {
   aimY: number;
   grounded: boolean;
   onOneWay: boolean;
+  /** Contra-style duck/crawl (height shrinks to CROUCH_HEIGHT, feet anchored). */
+  crouched: boolean;
   coyoteTimer: number;
   jumpBufferTimer: number;
   jumpHeld: boolean;

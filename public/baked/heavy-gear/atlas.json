@@ -1,0 +1,92 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 120,
+    "sha256": "aed956593ed84c074d92f06898638a0867dca1e59bd99b3d4fbfd17dc19879ed",
+    "width": 120
+  },
+  "clips": {
+    "root/bind": {
+      "duration": 0.0,
+      "fps": 12,
+      "frames": [
+        "root/bind-0000"
+      ],
+      "loop": false,
+      "name": "bind",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "bind",
+      "events": [],
+      "h": 120,
+      "hitboxes": [
+        {
+          "h": 112,
+          "name": "hub",
+          "role": "hit",
+          "w": 112,
+          "x": 4,
+          "y": 4
+        }
+      ],
+      "name": "root/bind-0000",
+      "part": "root",
+      "pivotX": 60,
+      "pivotY": 60,
+      "sockets": [
+        {
+          "name": "axle",
+          "x": 60,
+          "y": 60
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 120,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 120,
+        "width": 120
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "bea0a98531e930293468d6a6f7117be7d2627729be7ba34b863b976422bc5388"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "heavy-gear",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

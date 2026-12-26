@@ -12,7 +12,7 @@
  */
 
 import { CanvasSource, Container, Rectangle, Sprite, Texture, TextureStyle } from 'pixi.js';
-import { UI_PALETTE, WINTER_2026_PALETTE } from '../core/constants';
+import { ART_PALETTE as A, UI_PALETTE, WINTER_2026_PALETTE } from '../core/constants';
 import { CHECKPOINT_TUNING } from '../data/tuning';
 import {
   computeDowntimeCreated,
@@ -140,7 +140,9 @@ function createSurface(width: number, height: number): PixelSurface {
   throw new Error('machinenstuermer hud: canvas-capable environment required');
 }
 
-/** Create a fresh cached 5x7 pixel bitmap font. */
+const FONT_ART_SCALE = 3;
+
+/** Create a fresh cached 5x7 logical pixel bitmap font at 3x texel density. */
 export function createPixelFont(): PixelFont {
   TextureStyle.defaultOptions.scaleMode = 'nearest';
 
@@ -148,9 +150,10 @@ export function createPixelFont(): PixelFont {
   const rows = Math.max(1, Math.ceil(chars.length / FONT_COLS));
   const width = FONT_COLS * GLYPH_CELL_W;
   const height = rows * GLYPH_CELL_H;
-  const surface = createSurface(width, height);
+  const surface = createSurface(width * FONT_ART_SCALE, height * FONT_ART_SCALE);
   const ctx = surface.ctx;
-  ctx.clearRect(0, 0, width, height);
+  const FS = FONT_ART_SCALE;
+  ctx.clearRect(0, 0, width * FS, height * FS);
   ctx.fillStyle = '#ffffff';
 
   const glyphFrames = new Map<string, { x: number; y: number }>();
@@ -168,7 +171,8 @@ export function createPixelFont(): PixelFont {
       const bits = mask[r] ?? 0;
       for (let c = 0; c < GLYPH_W; c++) {
         if ((bits & (1 << (GLYPH_W - 1 - c))) !== 0) {
-          ctx.fillRect(gx + c, gy + r, 1, 1);
+          // Rounded/crisp 2-texel core with 3-texel block for high-density fill.
+          ctx.fillRect((gx + c) * FS, (gy + r) * FS, FS, FS);
         }
       }
     }
@@ -177,7 +181,7 @@ export function createPixelFont(): PixelFont {
   const source = new CanvasSource({
     resource: surface.canvas,
     scaleMode: 'nearest',
-    resolution: 1,
+    resolution: FONT_ART_SCALE,
   });
 
   const glyphTextures = new Map<string, Texture>();
@@ -313,6 +317,12 @@ export interface HudSystem {
   readonly root: Container;
   update(world: WorldState): void;
   reset(): void;
+  /**
+   * Stretch the receipt dim to cover the entire backing canvas. `width` and
+   * `height` are the canvas extents expressed in HUD-local (480x270 fit)
+   * units, e.g. backingW / fit by backingH / fit. Keeps 16:9 identical.
+   */
+  setDimExtent(width: number, height: number): void;
   destroy(): void;
 }
 
@@ -331,6 +341,46 @@ function setRect(sprite: Sprite, x: number, y: number, w: number, h: number): vo
   sprite.position.set(x, y);
   sprite.width = Math.max(1, w);
   sprite.height = Math.max(1, h);
+}
+
+function addUIRect(
+  parent: Container,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: number,
+  alpha = 1,
+): Sprite {
+  const sprite = makeRect(color, alpha);
+  setRect(sprite, x, y, w, h);
+  parent.addChild(sprite);
+  return sprite;
+}
+
+/** Arcade-style beveled panel: drop shadow, dark fill, steel border, corner brackets. */
+function makeArcadePanel(width: number, height: number, accent: number): Container {
+  const panel = new Container();
+  addUIRect(panel, 1, 2, width, height, 0x02040a, 0.55);
+  addUIRect(panel, 0, 0, width, height, A.steelOutline, 0.95);
+  addUIRect(panel, 1, 1, width - 2, height - 2, UI_PALETTE.panelFill, 0.86);
+  addUIRect(panel, 2, 2, width - 4, height - 4, 0x121a34, 0.62);
+  // Top/left bevel highlight, bottom/right shadow.
+  addUIRect(panel, 2, 2, width - 4, 1, A.steelLight, 0.5);
+  addUIRect(panel, 2, 2, 1, height - 4, A.steelLight, 0.38);
+  addUIRect(panel, 2, height - 3, width - 4, 1, 0x050812, 0.85);
+  addUIRect(panel, width - 3, 2, 1, height - 4, 0x050812, 0.75);
+  // Accent corner brackets.
+  const B = 7;
+  addUIRect(panel, 3, 3, B, 1, accent, 0.95);
+  addUIRect(panel, 3, 3, 1, 5, accent, 0.95);
+  addUIRect(panel, width - 3 - B, 3, B, 1, accent, 0.95);
+  addUIRect(panel, width - 4, 3, 1, 5, accent, 0.95);
+  addUIRect(panel, 3, height - 4, B, 1, accent, 0.9);
+  addUIRect(panel, 3, height - 7, 1, 4, accent, 0.9);
+  addUIRect(panel, width - 3 - B, height - 4, B, 1, accent, 0.9);
+  addUIRect(panel, width - 4, height - 7, 1, 4, accent, 0.9);
+  return panel;
 }
 
 function formatElapsed(ms: number): string {
@@ -387,18 +437,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
 
   const leftW = 132;
   const leftH = 52;
-  const leftBg = makeRect(U.panelFill, 0.72);
-  setRect(leftBg, 0, 0, leftW, leftH);
-  leftPanel.addChild(leftBg);
-  const leftBorderTop = makeRect(U.panelStroke, 0.85);
-  setRect(leftBorderTop, 0, 0, leftW, 1);
-  const leftBorderBottom = makeRect(U.panelStroke, 0.85);
-  setRect(leftBorderBottom, 0, leftH - 1, leftW, 1);
-  const leftBorderLeft = makeRect(U.panelStroke, 0.85);
-  setRect(leftBorderLeft, 0, 0, 1, leftH);
-  const leftBorderRight = makeRect(U.panelStroke, 0.85);
-  setRect(leftBorderRight, leftW - 1, 0, 1, leftH);
-  leftPanel.addChild(leftBorderTop, leftBorderBottom, leftBorderLeft, leftBorderRight);
+  leftPanel.addChild(makeArcadePanel(leftW, leftH, U.accentWarn));
 
   const hpText = createPixelTextLine(font, 12, 1, U.accentGood);
   hpText.setPosition(8, 8);
@@ -412,20 +451,27 @@ export function createHud(deps: HudDeps = {}): HudSystem {
 
   const barX = 8;
   const barW = 120;
-  const hpBarBg = makeRect(0x1c2340, 1);
-  setRect(hpBarBg, barX, 18, barW, 5);
-  root.addChild(hpBarBg);
+  // Segmented HP bar: recessed trough, dynamic fill, divider ticks, gloss.
+  addUIRect(root, barX - 1, 17, barW + 2, 7, A.steelOutline, 0.9);
+  addUIRect(root, barX, 18, barW, 5, 0x1c2340, 1);
   const hpBarFill = makeRect(U.accentGood, 1);
   setRect(hpBarFill, barX, 18, barW, 5);
   root.addChild(hpBarFill);
-
-  const armorBarBg = makeRect(0x1c2340, 1);
-  setRect(armorBarBg, barX, 25, barW, 2);
-  root.addChild(armorBarBg);
-  const armorBarFill = makeRect(P.snowShadow, 1);
-  setRect(armorBarFill, barX, 25, barW, 2);
-  armorBarFill.visible = false;
-  root.addChild(armorBarFill);
+  addUIRect(root, barX, 18, barW, 1, A.snowWhite, 0.16);
+  for (let i = 1; i < 10; i++) {
+    addUIRect(root, barX + Math.round((barW * i) / 10), 18, 1, 5, 0x050812, 0.88);
+  }
+  // Armor pips (10 pips = 10 armor each).
+  addUIRect(root, barX - 1, 24, barW + 2, 5, A.steelOutline, 0.85);
+  addUIRect(root, barX, 25, barW, 3, 0x151c33, 1);
+  const armorPips: Sprite[] = [];
+  for (let i = 0; i < 10; i++) {
+    const pip = makeRect(A.snowBlue, 1);
+    setRect(pip, barX + i * 12, 25, 11, 3);
+    pip.visible = false;
+    root.addChild(pip);
+    armorPips.push(pip);
+  }
 
   const weaponText = createPixelTextLine(font, 16, 1, U.accentWarn);
   weaponText.setPosition(8, 31);
@@ -445,16 +491,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   root.addChild(rightPanel);
   const rightW = 132;
   const rightH = 46;
-  const rightBg = makeRect(U.panelFill, 0.72);
-  setRect(rightBg, 0, 0, rightW, rightH);
-  rightPanel.addChild(rightBg);
-  const rightBorders = [
-    setRectReturn(makeRect(U.panelStroke, 0.85), 0, 0, rightW, 1),
-    setRectReturn(makeRect(U.panelStroke, 0.85), 0, rightH - 1, rightW, 1),
-    setRectReturn(makeRect(U.panelStroke, 0.85), 0, 0, 1, rightH),
-    setRectReturn(makeRect(U.panelStroke, 0.85), rightW - 1, 0, 1, rightH),
-  ];
-  for (const border of rightBorders) rightPanel.addChild(border);
+  rightPanel.addChild(makeArcadePanel(rightW, rightH, A.steelLight));
 
   const uptimeText = createPixelTextLine(font, 18, 1, U.text);
   uptimeText.setPosition(480 - 130, 8);
@@ -482,15 +519,11 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   const toastRoot = new Container();
   toastRoot.position.set(240, 64);
   root.addChild(toastRoot);
-  const toastBg = makeRect(U.panelFill, 0.85);
-  setRect(toastBg, -76, -8, 152, 18);
-  toastRoot.addChild(toastBg);
-  const toastTop = makeRect(U.accentWarn, 0.9);
-  setRect(toastTop, -76, -8, 152, 1);
-  toastRoot.addChild(toastTop);
-  const toastBottom = makeRect(U.accentWarn, 0.9);
-  setRect(toastBottom, -76, 9, 152, 1);
-  toastRoot.addChild(toastBottom);
+  addUIRect(toastRoot, -76, -8, 152, 18, A.steelOutline, 0.95);
+  addUIRect(toastRoot, -75, -7, 150, 16, U.panelFill, 0.86);
+  addUIRect(toastRoot, -75, -7, 150, 1, A.steelLight, 0.55);
+  addUIRect(toastRoot, -76, -8, 152, 2, U.accentWarn, 0.95);
+  addUIRect(toastRoot, -76, 8, 152, 2, U.accentWarn, 0.95);
   const toastText = createPixelTextLine(font, 24, 1, U.accentWarn);
   toastText.setCentered('CHECKPOINT STAMPED', 240, U.accentWarn);
   toastText.setPosition(240 - font.measure('CHECKPOINT STAMPED', 1) / 2, 58);
@@ -499,22 +532,19 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   toastText.setVisible(false);
 
   // -------------------------------------------------------------------------
-  // Near-checkpoint interaction prompt (ENTER - PUNCH CLOCK)
+  // Near-checkpoint interaction prompt (keyboard Enter or pad A)
   // -------------------------------------------------------------------------
   const interactRoot = new Container();
   interactRoot.position.set(240, 248);
   interactRoot.visible = false;
   root.addChild(interactRoot);
-  const interactBg = makeRect(U.panelFill, 0.82);
-  setRect(interactBg, -70, 0, 140, 15);
-  interactRoot.addChild(interactBg);
-  const interactTop = makeRect(U.accentGood, 0.9);
-  setRect(interactTop, -70, 0, 140, 1);
-  const interactBottom = makeRect(U.accentGood, 0.9);
-  setRect(interactBottom, -70, 14, 140, 1);
-  interactRoot.addChild(interactTop, interactBottom);
-  const interactLabel = 'ENTER - PUNCH CLOCK';
-  const interactText = createPixelTextLine(font, 22, 1, U.accentGood);
+  addUIRect(interactRoot, -78, 0, 156, 15, A.steelOutline, 0.95);
+  addUIRect(interactRoot, -77, 1, 154, 13, U.panelFill, 0.88);
+  addUIRect(interactRoot, -77, 1, 154, 1, A.steelLight, 0.5);
+  addUIRect(interactRoot, -78, 0, 156, 2, U.accentGood, 0.95);
+  addUIRect(interactRoot, -78, 13, 156, 2, U.accentGood, 0.95);
+  const interactLabel = 'ENTER / A - PUNCH CLOCK';
+  const interactText = createPixelTextLine(font, 28, 1, U.accentGood);
   interactText.setPosition(-font.measure(interactLabel, 1) / 2, 4);
   interactText.setText(interactLabel, U.accentGood);
   interactRoot.addChild(interactText.container);
@@ -546,6 +576,15 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   const paperEdgeBottom = makeRect(U.receiptShadow, 0.8);
   setRect(paperEdgeBottom, receiptX, receiptY + receiptH - 1, receiptW, 1);
   receiptRoot.addChild(paperEdgeBottom);
+  // Outer ink border + inner double rule for a printed-ticket look.
+  addUIRect(receiptRoot, receiptX - 1, receiptY - 1, receiptW + 2, 1, A.steelOutline, 0.9);
+  addUIRect(receiptRoot, receiptX - 1, receiptY + receiptH, receiptW + 2, 1, A.steelOutline, 0.9);
+  addUIRect(receiptRoot, receiptX - 1, receiptY - 1, 1, receiptH + 2, A.steelOutline, 0.9);
+  addUIRect(receiptRoot, receiptX + receiptW, receiptY - 1, 1, receiptH + 2, A.steelOutline, 0.9);
+  addUIRect(receiptRoot, receiptX + 3, receiptY + 3, receiptW - 6, 1, U.receiptShadow, 0.55);
+  addUIRect(receiptRoot, receiptX + 3, receiptY + receiptH - 4, receiptW - 6, 1, U.receiptShadow, 0.55);
+  addUIRect(receiptRoot, receiptX + 3, receiptY + 3, 1, receiptH - 6, U.receiptShadow, 0.4);
+  addUIRect(receiptRoot, receiptX + receiptW - 4, receiptY + 3, 1, receiptH - 6, U.receiptShadow, 0.4);
   // Perforation dots along the bottom edge.
   for (let i = 0; i < 15; i++) {
     const dot = makeRect(U.receiptShadow, 0.7);
@@ -590,6 +629,10 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   const rankBorderRight = makeRect(U.receiptInk, 0.95);
   setRect(rankBorderRight, 33, 0, 1, 28);
   rankBox.addChild(rankBorderTop, rankBorderBottom, rankBorderLeft, rankBorderRight);
+  addUIRect(rankBox, 3, 3, 28, 1, U.receiptShadow, 0.7);
+  addUIRect(rankBox, 3, 24, 28, 1, U.receiptShadow, 0.7);
+  addUIRect(rankBox, 3, 3, 1, 22, U.receiptShadow, 0.55);
+  addUIRect(rankBox, 30, 3, 1, 22, U.receiptShadow, 0.55);
 
   const rankLabel = createPixelTextLine(font, 8, 1, U.receiptInk);
   rankLabel.setPosition(132, 88);
@@ -627,7 +670,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
 
   const receiptPrompt = createPixelTextLine(font, 36, 1, U.receiptInk);
   receiptPrompt.setPosition(0, 196);
-  receiptPrompt.setText('ENTER / SPACE / CLICK  RESTART', U.receiptInk);
+  receiptPrompt.setText('ENTER / A / CLICK - RESTART', U.receiptInk);
   receiptRoot.addChild(receiptPrompt.container);
   const receiptFooter = createPixelTextLine(font, 32, 1, U.receiptShadow);
   receiptFooter.setPosition(0, 206);
@@ -640,7 +683,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
   let lastHp = -1;
   let lastArmor = -1;
   let lastHpBarW = -1;
-  let lastArmorBarW = -1;
+  let lastArmorPips = -1;
   let lastHpColor = -1;
   let lastClogState = '';
   let lastWeapon = '';
@@ -662,7 +705,9 @@ export function createHud(deps: HudDeps = {}): HudSystem {
     receiptTitle.setCentered('MACHINENSTUERMER', 240, U.receiptInk);
     receiptSubtitle.setCentered('DOWNTIME RECEIPT', 240, U.receiptInk);
     receiptMeta.setCentered(`ROOM ${receipt.roomId.toUpperCase()}  //  TIME ${formatElapsed(receipt.elapsedMs)}`, 240, U.receiptInk);
-    rankLetter.setCentered(receipt.rank, 331, U.receiptInk);
+    const rankColor =
+      receipt.rank === 'S' ? U.accentDanger : receipt.rank === 'A' ? U.accentWarn : U.receiptInk;
+    rankLetter.setCentered(receipt.rank, 331, rankColor);
     rankLetter.setPosition(331 - font.measure(receipt.rank, 3) / 2, 83);
     receiptUptime.setText(`UPTIME: ${Math.round(receipt.uptimePct)}%`, U.receiptInk);
     receiptLatency.setText(`LATENCY: ${receipt.systemLatencyMs} MS`, U.receiptInk);
@@ -671,7 +716,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
     receiptCounts1.setText(`CRATES ${receipt.cratesDestroyed}   TURRETS ${receipt.turretsDestroyed}`, U.receiptInk);
     receiptCounts2.setText(`GEARS ${receipt.gearsDestroyed}   YANKED ${receipt.yankedTargets}`, U.receiptInk);
     receiptCounts3.setText(`DEATHS ${receipt.deaths}`, U.receiptInk);
-    receiptPrompt.setCentered('ENTER / SPACE / CLICK  RESTART', 240, U.receiptInk);
+    receiptPrompt.setCentered('ENTER / A / CLICK - RESTART', 240, U.receiptInk);
     receiptFooter.setCentered('R  RESET ROOM  //  THERMAL', 240, U.receiptShadow);
   };
 
@@ -705,12 +750,15 @@ export function createHud(deps: HudDeps = {}): HudSystem {
         lastArmor = armor;
         armorText.setText(`ARMOR ${armor}`, armor > 0 ? P.snowShadow : U.textDim);
       }
-      const armorRatio = Math.max(0, Math.min(1, armor / 100));
-      const armorBarWNow = Math.max(0, Math.round(barW * armorRatio));
-      if (armorBarWNow !== lastArmorBarW) {
-        lastArmorBarW = armorBarWNow;
-        armorBarFill.width = Math.max(1, armorBarWNow);
-        armorBarFill.visible = armorBarWNow > 0;
+      const pipsOn = Math.max(0, Math.min(10, Math.ceil(armor / 10)));
+      if (pipsOn !== lastArmorPips) {
+        lastArmorPips = pipsOn;
+        for (let i = 0; i < armorPips.length; i++) {
+          const pip = armorPips[i];
+          if (!pip) continue;
+          pip.visible = i < pipsOn;
+          pip.tint = i >= 7 ? A.snowIce : A.snowBlue;
+        }
       }
 
       if (player.weapon !== lastWeapon) {
@@ -786,7 +834,7 @@ export function createHud(deps: HudDeps = {}): HudSystem {
       lastHp = -1;
       lastArmor = -1;
       lastHpBarW = -1;
-      lastArmorBarW = -1;
+      lastArmorPips = -1;
       lastHpColor = -1;
       lastClogState = '';
       lastWeapon = '';
@@ -804,15 +852,21 @@ export function createHud(deps: HudDeps = {}): HudSystem {
       shownReceiptTick = -1;
     },
 
+    setDimExtent(width: number, height: number): void {
+      if (destroyed) return;
+      const w = Math.max(480, Number.isFinite(width) ? width : 480);
+      const h = Math.max(270, Number.isFinite(height) ? height : 270);
+      // HUD viewport is fit-scaled and centered on the 480x270 safe area, so
+      // the full backing canvas maps to a centered rect of (w, h) in HUD-local
+      // units. Pad a few logical px to absorb viewport-offset rounding.
+      const pad = 8;
+      setRect(dim, 240 - (w + pad) / 2, 135 - (h + pad) / 2, w + pad, h + pad);
+    },
+
     destroy(): void {
       if (destroyed) return;
       destroyed = true;
       root.destroy({ children: true });
     },
   };
-}
-
-function setRectReturn(sprite: Sprite, x: number, y: number, w: number, h: number): Sprite {
-  setRect(sprite, x, y, w, h);
-  return sprite;
 }

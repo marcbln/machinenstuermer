@@ -1,0 +1,928 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 158,
+    "sha256": "2e2969315906a56db779a6681cdce56124339a7b541cc9456a594e7e6ad4eff4",
+    "width": 998
+  },
+  "clips": {
+    "root/crawl": {
+      "duration": 0.375,
+      "fps": 8,
+      "frames": [
+        "root/crawl-0000",
+        "root/crawl-0001",
+        "root/crawl-0002",
+        "root/crawl-0003"
+      ],
+      "loop": true,
+      "name": "crawl",
+      "part": "root"
+    },
+    "root/crouch": {
+      "duration": 0.2,
+      "fps": 5,
+      "frames": [
+        "root/crouch-0000",
+        "root/crouch-0001"
+      ],
+      "loop": true,
+      "name": "crouch",
+      "part": "root"
+    },
+    "root/dash": {
+      "duration": 0.0625,
+      "fps": 16,
+      "frames": [
+        "root/dash-0000",
+        "root/dash-0001"
+      ],
+      "loop": true,
+      "name": "dash",
+      "part": "root"
+    },
+    "root/fall": {
+      "duration": 0.125,
+      "fps": 8,
+      "frames": [
+        "root/fall-0000",
+        "root/fall-0001"
+      ],
+      "loop": true,
+      "name": "fall",
+      "part": "root"
+    },
+    "root/idle": {
+      "duration": 0.5,
+      "fps": 6,
+      "frames": [
+        "root/idle-0000",
+        "root/idle-0001",
+        "root/idle-0002",
+        "root/idle-0003"
+      ],
+      "loop": true,
+      "name": "idle",
+      "part": "root"
+    },
+    "root/jump": {
+      "duration": 0.1,
+      "fps": 10,
+      "frames": [
+        "root/jump-0000",
+        "root/jump-0001"
+      ],
+      "loop": true,
+      "name": "jump",
+      "part": "root"
+    },
+    "root/run": {
+      "duration": 0.4167,
+      "fps": 12,
+      "frames": [
+        "root/run-0000",
+        "root/run-0001",
+        "root/run-0002",
+        "root/run-0003",
+        "root/run-0004",
+        "root/run-0005"
+      ],
+      "loop": true,
+      "name": "run",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/idle-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 38
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 38
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/idle-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 39
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 1,
+      "time": 0.1667,
+      "w": 48,
+      "x": 50,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/idle-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 39
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 2,
+      "time": 0.3333,
+      "w": 48,
+      "x": 100,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/idle-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 38
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 38
+        }
+      ],
+      "tick": 3,
+      "time": 0.5,
+      "w": 48,
+      "x": 150,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 41
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 200,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 42
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 40
+        }
+      ],
+      "tick": 1,
+      "time": 0.0833,
+      "w": 48,
+      "x": 250,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 40
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 38
+        }
+      ],
+      "tick": 2,
+      "time": 0.1667,
+      "w": 48,
+      "x": 300,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 41
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 3,
+      "time": 0.25,
+      "w": 48,
+      "x": 350,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0004",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 42
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 40
+        }
+      ],
+      "tick": 4,
+      "time": 0.3333,
+      "w": 48,
+      "x": 400,
+      "y": 0
+    },
+    {
+      "clip": "run",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/run-0005",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 40
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 38
+        }
+      ],
+      "tick": 5,
+      "time": 0.4167,
+      "w": 48,
+      "x": 450,
+      "y": 0
+    },
+    {
+      "clip": "jump",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/jump-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 36
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 36
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 500,
+      "y": 0
+    },
+    {
+      "clip": "jump",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/jump-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 37
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 38
+        }
+      ],
+      "tick": 1,
+      "time": 0.1,
+      "w": 48,
+      "x": 550,
+      "y": 0
+    },
+    {
+      "clip": "fall",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/fall-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 39
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 600,
+      "y": 0
+    },
+    {
+      "clip": "fall",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/fall-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 40
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 1,
+      "time": 0.125,
+      "w": 48,
+      "x": 650,
+      "y": 0
+    },
+    {
+      "clip": "dash",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/dash-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 40
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 40
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 700,
+      "y": 0
+    },
+    {
+      "clip": "dash",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 72,
+          "name": "body",
+          "role": "hurt",
+          "w": 30,
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "name": "root/dash-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 39
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 39
+        }
+      ],
+      "tick": 1,
+      "time": 0.0625,
+      "w": 48,
+      "x": 750,
+      "y": 0
+    },
+    {
+      "clip": "crouch",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crouch-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 55
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 58
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 800,
+      "y": 0
+    },
+    {
+      "clip": "crouch",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crouch-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 56
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 59
+        }
+      ],
+      "tick": 1,
+      "time": 0.2,
+      "w": 48,
+      "x": 850,
+      "y": 0
+    },
+    {
+      "clip": "crawl",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crawl-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 64
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 60
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 900,
+      "y": 0
+    },
+    {
+      "clip": "crawl",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crawl-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 63
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 61
+        }
+      ],
+      "tick": 1,
+      "time": 0.125,
+      "w": 48,
+      "x": 950,
+      "y": 0
+    },
+    {
+      "clip": "crawl",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crawl-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 64
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 61
+        }
+      ],
+      "tick": 2,
+      "time": 0.25,
+      "w": 48,
+      "x": 0,
+      "y": 80
+    },
+    {
+      "clip": "crawl",
+      "events": [],
+      "h": 78,
+      "hitboxes": [
+        {
+          "h": 36,
+          "name": "body",
+          "role": "hurt",
+          "w": 34,
+          "x": 8,
+          "y": 40
+        }
+      ],
+      "name": "root/crawl-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 76,
+      "sockets": [
+        {
+          "name": "muzzle",
+          "x": 46,
+          "y": 63
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 60
+        }
+      ],
+      "tick": 3,
+      "time": 0.375,
+      "w": 48,
+      "x": 50,
+      "y": 80
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 78,
+        "width": 48
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "bbe2bb9ff773bf7ce4b9650d507817da9a7e4f8dc3d63cc6236ba5e623d7bc70"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "unplugged-unit",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

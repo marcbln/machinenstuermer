@@ -7,7 +7,12 @@ import {
   PLAYER_RESPAWN_DELAY,
 } from '../../src/core/constants';
 import { createRng } from '../../src/core/rng';
-import { CHECKPOINT_TUNING, RECEIPT_TUNING } from '../../src/data/tuning';
+import {
+  CHECKPOINT_TUNING,
+  CROUCH_HEIGHT,
+  CROUCH_SPEED,
+  RECEIPT_TUNING,
+} from '../../src/data/tuning';
 import { PILE_DRIVER, PROJECTILE_POOL_CAPACITY } from '../../src/data/weapons';
 import { damageCrate, damagePlayer } from '../../src/sim/damage';
 import { aabbOverlapsSolid } from '../../src/sim/physics';
@@ -150,21 +155,110 @@ describe('step — scripted movement, shooting and recoil surfing', () => {
     expect(world.projectiles.filter((p) => p.active).length).toBe(0);
   });
 
-  it('recoil-surfs upward by firing the Pile-Driver downward from the spawn shaft', () => {
+  it('recoil-surfs upward by firing the Pile-Driver downward after leaving the ground', () => {
     const world = createWorld(PHASE0_SEED);
+    // Settle onto the spawn floor first so the jump is executable.
+    for (let i = 0; i < 2; i++) {
+      step(world, makeInput(), FIXED_DT);
+    }
+    expect(world.player.grounded).toBe(true);
     const startY = world.player.y;
     let minY = startY;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 80; i++) {
       step(
         world,
-        makeInput({ fire: true, aimX: 0, aimY: 1 }),
+        makeInput({
+          fire: true,
+          aimX: 0,
+          aimY: 1,
+          jump: i === 0,
+          jumpPressed: i === 0,
+        }),
         FIXED_DT,
       );
       assertPlayerValid(world);
       minY = Math.min(minY, world.player.y);
     }
     expect(world.stats.shotsFired).toBeGreaterThanOrEqual(2);
-    expect(minY).toBeLessThan(startY - 60);
+    expect(minY).toBeLessThan(startY - 100);
+  });
+
+  it('crouches, suppresses dash, crawls slowly, jumps out of crouch, and resets cleanly', () => {
+    const world = createWorld(PHASE0_SEED);
+    for (let i = 0; i < 2; i++) {
+      step(world, makeInput(), FIXED_DT);
+    }
+    const p = world.player;
+    expect(p.grounded).toBe(true);
+    const feetY = p.y + p.height / 2;
+
+    step(
+      world,
+      makeInput({
+        moveY: 1,
+        dash: true,
+        dashPressed: true,
+      }),
+      FIXED_DT,
+    );
+    expect(p.crouched).toBe(true);
+    expect(p.height).toBe(CROUCH_HEIGHT);
+    expect(p.y + p.height / 2).toBeCloseTo(feetY, 5);
+    expect(p.vx).toBe(0);
+    expect(p.dashTimer).toBe(0);
+    expect(p.grounded).toBe(true);
+
+    // Crawl slowly right while holding down; speed bounded by CROUCH_SPEED.
+    const crawlStart = p.x;
+    for (let i = 0; i < 20; i++) {
+      step(world, makeInput({ moveY: 1, moveX: 1 }), FIXED_DT);
+      assertPlayerValid(world);
+      expect(p.crouched).toBe(true);
+      expect(p.height).toBe(CROUCH_HEIGHT);
+      expect(p.vx).toBeGreaterThanOrEqual(-1e-6);
+      expect(p.vx).toBeLessThanOrEqual(CROUCH_SPEED + 1e-6);
+      expect(p.y + p.height / 2).toBeCloseTo(feetY, 5);
+    }
+    expect(p.x).toBeGreaterThan(crawlStart);
+    expect(p.vx).toBeCloseTo(CROUCH_SPEED, 2);
+    expect(p.aimX).toBe(1);
+    expect(p.aimY).toBe(0);
+
+    // Jump out of crouch while still holding down.
+    step(
+      world,
+      makeInput({
+        moveY: 1,
+        moveX: 1,
+        jump: true,
+        jumpPressed: true,
+      }),
+      FIXED_DT,
+    );
+    expect(p.crouched).toBe(false);
+    expect(p.height).toBe(PLAYER_HEIGHT);
+    expect(p.vy).toBeLessThan(0);
+    expect(p.grounded).toBe(false);
+
+    // Land while holding down -> re-crouch on the floor.
+    for (let i = 0; i < 90 && !p.grounded; i++) {
+      step(world, makeInput({ moveY: 1 }), FIXED_DT);
+      assertPlayerValid(world);
+    }
+    expect(p.grounded).toBe(true);
+    step(world, makeInput({ moveY: 1 }), FIXED_DT);
+    expect(p.crouched).toBe(true);
+    expect(p.height).toBe(CROUCH_HEIGHT);
+
+    // Release down -> stand; re-crouch and reset clears crouched.
+    step(world, makeInput(), FIXED_DT);
+    expect(p.crouched).toBe(false);
+    expect(p.height).toBe(PLAYER_HEIGHT);
+    step(world, makeInput({ moveY: 1 }), FIXED_DT);
+    expect(p.crouched).toBe(true);
+    resetWorld(world, PHASE0_SEED);
+    expect(world.player.crouched).toBe(false);
+    expect(world.player.height).toBe(PLAYER_HEIGHT);
   });
 
   it('dash-deflects an enemy bolt in the integrated step loop', () => {

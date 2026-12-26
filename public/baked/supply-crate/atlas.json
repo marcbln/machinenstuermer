@@ -1,0 +1,217 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 48,
+    "sha256": "bd13e6eb7c52dd67d38b0efa539598eaf0be23c6c97aa70bce4dad86a5eded39",
+    "width": 198
+  },
+  "clips": {
+    "root/damaged": {
+      "duration": 0.25,
+      "fps": 4,
+      "frames": [
+        "root/damaged-0000",
+        "root/damaged-0001"
+      ],
+      "loop": true,
+      "name": "damaged",
+      "part": "root"
+    },
+    "root/idle": {
+      "duration": 0.5,
+      "fps": 2,
+      "frames": [
+        "root/idle-0000",
+        "root/idle-0001"
+      ],
+      "loop": true,
+      "name": "idle",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 48,
+      "hitboxes": [
+        {
+          "h": 40,
+          "name": "body",
+          "role": "hit",
+          "w": 44,
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "name": "root/idle-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 24,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "top",
+          "x": 24,
+          "y": 6
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 48,
+      "hitboxes": [
+        {
+          "h": 40,
+          "name": "body",
+          "role": "hit",
+          "w": 44,
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "name": "root/idle-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 24,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "top",
+          "x": 24,
+          "y": 6
+        }
+      ],
+      "tick": 1,
+      "time": 0.5,
+      "w": 48,
+      "x": 50,
+      "y": 0
+    },
+    {
+      "clip": "damaged",
+      "events": [],
+      "h": 48,
+      "hitboxes": [
+        {
+          "h": 40,
+          "name": "body",
+          "role": "hit",
+          "w": 44,
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "name": "root/damaged-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 24,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "top",
+          "x": 24,
+          "y": 6
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 100,
+      "y": 0
+    },
+    {
+      "clip": "damaged",
+      "events": [],
+      "h": 48,
+      "hitboxes": [
+        {
+          "h": 40,
+          "name": "body",
+          "role": "hit",
+          "w": 44,
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "name": "root/damaged-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 24,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 24,
+          "y": 24
+        },
+        {
+          "name": "top",
+          "x": 24,
+          "y": 6
+        }
+      ],
+      "tick": 1,
+      "time": 0.25,
+      "w": 48,
+      "x": 150,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 48,
+        "width": 48
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "5d4b521f2bedb1ff07054daba21d4c505c70cdb761cf2d6c15e3479897cf7d3e"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "supply-crate",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

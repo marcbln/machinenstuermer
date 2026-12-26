@@ -139,9 +139,23 @@ export function tryFirePileDriver(world: WorldState): boolean {
   }
 
   const maxRecoil = PLAYER_MAX_RECOIL_SPEED;
-  const recoil = tuning.recoilImpulse;
-  player.vx = clamp(player.vx - dirX * recoil, -maxRecoil, maxRecoil);
-  player.vy = clamp(player.vy - dirY * recoil, -maxRecoil, maxRecoil);
+  const baseRecoil = tuning.recoilImpulse;
+  // Planted crouch shot: suppress the base horizontal recoil kick.
+  let impulseX = player.crouched ? 0 : -dirX * baseRecoil;
+  let impulseY = -dirY * baseRecoil;
+  if (!player.grounded && dirY >= tuning.recoilSurfMinAimY) {
+    // Contextual recoil-surf: only airborne downward shots get the strong
+    // upward boost. The small horizontal surf component is scaled down so
+    // diagonal downward surfs stay mostly vertical and controllable.
+    impulseY -= tuning.recoilSurfImpulse * dirY;
+    impulseX -=
+      dirX *
+      tuning.recoilSurfImpulse *
+      tuning.recoilSurfHorizontalScale *
+      dirY;
+  }
+  player.vx = clamp(player.vx + impulseX, -maxRecoil, maxRecoil);
+  player.vy = clamp(player.vy + impulseY, -maxRecoil, maxRecoil);
   if (player.vy < 0) player.grounded = false;
   return true;
 }

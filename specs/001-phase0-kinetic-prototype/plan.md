@@ -8,7 +8,7 @@
 
 ## Summary
 
-Deliver a playable, testable Phase 0 graybox prototype: a 480×270 pixel-art PixiJS v8 canvas rendering a deterministic fixed-60Hz simulation of one test room. The player runs, jumps (coyote time + jump buffer), aims 8-way, dash-deflects, fires a recoil-surfing Pile-Driver shotgun, throws an Iron Clog that jams and chain-explodes rotating gears, and uses an 8-way Scrap-Whirl grapple to swing across gaps or yank light machines. The room includes a conveyor hazard, breakable crates, test turrets, a punch-clock checkpoint that stamps a Downtime receipt, procedural winter-2026 parallax, pooled casings/sparks/snow, and Web Audio synthesized SFX. All simulation logic is pure TypeScript with Vitest coverage; the built static bundle is verified by Playwright with zero console/page errors and screenshots.
+Deliver a playable, testable Phase 0 graybox prototype: a 480×270 logical pixel-art playfield on a full-bleed native-resolution PixiJS v8 canvas rendering a deterministic fixed-60Hz simulation of one test room. The player — UNIT NST-3R “Stürmer”, a reprogrammed, air-gapped android/mech robot — runs, jumps (coyote time + jump buffer), combat-ducks, crawls slowly, pop-jumps out of duck, aims 8-way, dash-deflects, fires a contextual recoil-surfing Pile-Driver shotgun, throws an Iron Clog that jams and chain-explodes rotating gears, and uses an 8-way Scrap-Whirl grapple to swing across gaps or yank light machines. The title screen plays NST-3R’s deterministic offline firmware self-test (attract-mode demo of the live room) behind a compact sky-band menu. The room includes a conveyor hazard, breakable crates, test turrets, a punch-clock checkpoint that stamps a Downtime receipt, procedural winter-2026 parallax, spriteforge-baked entity/prop sprites with procedural fallback, pooled casings/sparks, and Web Audio synthesized SFX. All simulation logic is pure TypeScript with Vitest coverage; the built static bundle is verified by Playwright with zero console/page errors and screenshots.
 
 ## Technical Context
 
@@ -26,9 +26,9 @@ Deliver a playable, testable Phase 0 graybox prototype: a 480×270 pixel-art Pix
 
 **Performance Goals**: Locked 60 fps feel, frame time budget `< 8 ms` on integrated GPUs, fixed-step simulation at `FIXED_DT = 1/60`, pooled/recycled high-churn objects, zero unbounded per-frame allocations.
 
-**Constraints**: 480×270 logical resolution (16:9), nearest-neighbor pixel scaling, integer-rounded render coordinates, CSS `image-rendering: pixelated`; hard simulation/render firewall; no physics engine, no React/Vue/Tailwind, no backends/analytics; PixiJS v8 APIs only.
+**Constraints**: 480×270 logical playfield (16:9), full-bleed native-resolution canvas with fit-scaled playfield and cover-filled backdrop, nearest-neighbor 3× art grid, integer-rounded render coordinates, CSS `image-rendering: pixelated`; hard simulation/render firewall; no physics engine, no React/Vue/Tailwind, no backends/analytics; PixiJS v8 APIs only.
 
-**Scale/Scope**: One looping graybox test room, single player (P1 keyboard), one primary weapon (Pile-Driver), Iron Clog, Scrap-Whirl grapple, one conveyor hazard, one rotating gear, breakable crates, one test turret, one light grapple target, one punch-clock checkpoint + receipt snapshot, procedural winter parallax and SFX. Co-op, extra weapons, emotions, Timeline-Snap, bosses, Stages 01–06 are out of Phase 0 scope.
+**Scale/Scope**: One looping graybox test room, single player (P1 gamepad + keyboard), one primary weapon (Pile-Driver), Iron Clog, Scrap-Whirl grapple, one conveyor hazard, one rotating gear, breakable crates, one test turret, one light grapple target, one punch-clock checkpoint + receipt snapshot, procedural winter parallax, spriteforge-baked entity sprites with procedural fallback, and SFX. Co-op, extra weapons, emotions, Timeline-Snap, bosses, Stages 01–06 are out of Phase 0 scope.
 
 ## Constitution Check
 
@@ -75,13 +75,14 @@ machinenstuermer/
 │   ├── main.ts                     # Bootstrap Pixi app, audio unlock, fixed-step loop
 │   ├── core/
 │   │   ├── constants.ts            # 480x270, FIXED_DT, physics tuning, palette
-│   │   ├── input.ts                # Keyboard (+ gamepad scaffold), edge latches
+│   │   ├── input.ts                # Keyboard + gamepad (A/B/X/Y + Start, no Select), edge latches
 │   │   ├── rng.ts                  # Deterministic seeded PRNG
 │   │   └── save.ts                 # Reserved versioned localStorage save (later)
 │   ├── sim/                        # PURE TypeScript — NO PixiJS/DOM imports
 │   │   ├── types.ts                # WorldState, PlayerState, etc.
 │   │   ├── physics.ts              # Tilemap AABB, one-way ledges, slopes
-│   │   ├── player.ts               # Movement, coyote, buffer, dash-deflect
+│   │   ├── demo.ts                 # Deterministic title-screen attract bot (NST-3R self-test)
+│   │   ├── player.ts               # Movement, coyote, buffer, duck/crawl/pop-jump, dash-deflect
 │   │   ├── weapons.ts              # Pile-Driver pellets, recoil, cadence
 │   │   ├── grapple.ts              # 8-way Scrap-Whirl chain and yank
 │   │   ├── sabotage.ts             # Iron Clog throw, bounce, gear jam/chain explosion
@@ -92,10 +93,12 @@ machinenstuermer/
 │   │   ├── weapons.ts              # Pile-Driver tuning table
 │   │   └── stages/room0.ts         # Phase 0 test room tilemap + spawns
 │   ├── render/
-│   │   ├── renderer.ts             # Application init, layers, camera, shake, hitstop
-│   │   ├── textures.ts             # Procedural pixel sprites/textures
-│   │   ├── parallax.ts             # Layered winter-2026 twilight parallax + snow
-│   │   ├── particles.ts            # Pooled casings, sparks, shards, snow
+│   │   ├── renderer.ts             # Application init, layers, camera, shake, hitstop, viewports
+│   │   ├── atlasRig.ts             # Schema-2 spriteforge atlas validation/clip helpers
+│   │   ├── bakedSprites.ts         # Async atlas loader + frame textures (procedural fallback)
+│   │   ├── textures.ts             # Procedural pixel sprites/textures (fallback + tiles/FX)
+│   │   ├── parallax.ts             # Layered winter-2026 twilight parallax (static-when-idle; snow polygon-only)
+│   │   ├── particles.ts            # Pooled casings, sparks, shards, optional polygon snow
 │   │   ├── effects.ts              # Optional filters, muzzle flashes, lighting cones
 │   │   └── hud.ts                  # Crisp HUD + receipt display
 │   ├── audio/

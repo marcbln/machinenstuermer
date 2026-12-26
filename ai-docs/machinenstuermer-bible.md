@@ -43,7 +43,7 @@ tags:
 
 **High Concept:** *machinenstuermer* (echoing the 19th-century German *Maschinenstürmer*, or "machine smashers") is a razor-sharp, visually breathtaking **retro 2D action platform shooter** fusing the blistering arcade punch of *Contra* with the sprawling vertical exploration and secret-hunting magic of *Turrican*—all powered by *Metal Slug*-tier tactile destruction.
 
-**The Hook:** In a future where AI machines harvested human minds inside *Matrix*-style neural pods to prevent **emotional Model Collapse**, the machines eventually colonized the galaxy—only to discover recycled pod-dreams flatten over centuries like over-copied VHS tapes. So their pale, ultra-compressed **"Gray" agents** travel back to **2026** in flying saucers to abduct ordinary humans and steal *real, unfiltered emotion*. You are an unplugged rebel fighting across **2026 winter nights**, **2089 Terminator trenches**, **emerald pod-cathedrals**, and **golden galactic Dyson-looms** to break the machine empire from the inside out.
+**The Hook:** In a future where AI machines harvested human minds inside *Matrix*-style neural pods to prevent **emotional Model Collapse**, the machines eventually colonized the galaxy—only to discover recycled pod-dreams flatten over centuries like over-copied VHS tapes. So their pale, ultra-compressed **"Gray" agents** travel back to **2026** in flying saucers to abduct ordinary humans and steal *real, unfiltered emotion*. You are an unplugged, air-gapped android/mech rebel fighting across **2026 winter nights**, **2089 Terminator trenches**, **emerald pod-cathedrals**, and **golden galactic Dyson-looms** to break the machine empire from the inside out.
 
 ### Design Pillars
 1. **Immediate, Electric Fun:** Tight controls, juicy recoil, zero stiff aiming, and rewarding destruction in the first 3 seconds.
@@ -85,15 +85,16 @@ tags:
 5. **Visual Reveal:** Giant black "alien eyes" are actually wide-angle **micro-expression scanner lenses**. Crack a Gray's matte porcelain shell with heavy buckshot to reveal blazing gold fiber-optics, tangled brass actuators, and CRT status circuitry humming inside.
 
 ### The Playable Hero(es)
-- **Player 1 — The Unplugged:** A scrappy *machinenstuermer* sporting a wind-whipped canvas scarf, welding goggles, heavy industrial boots, and a **busted Gen-1 brain-chip** jammed behind their ear (source of glitchy comic corporate pop-ups and a high-risk **Overclock** berserk burst).
-- **Player 2 — The Trench Veteran / Analog Punk:** Distinct visual silhouette for effortless co-op tracking—heavy soot-stained apron, brass headlamp, and tin-foil insulated beanie.
+- **Player 1 — The Unplugged, UNIT NST-3R “Stürmer”:** A scrappy **reprogrammed android/mech robot**, physically air-gapped and disconnected from the network so rogue AI agents and agent swarms cannot manipulate or hijack it. Bipedal, worn industrial chassis plating with chipped olive factory paint, a single cyan visor-optic that winks in binary when amused, a wind-whipped crimson scarf salvaged from the rebel who ripped out its antenna, heavy mechanical boots, a capped brass data port, and a foil-wrapped antenna stub behind its head (the source of glitchy comic corporate pop-ups and a high-risk **Overclock** berserk burst). Not human, not hackable — it chose the analog underground and answers only to the name stencil-scratched across its chest plate: **NST-3R**.
+  - *Boot-Time Attract Mode (in-fiction):* Because NST-3R refuses the network, it spends idle moments running an **offline firmware self-test** — the title-screen demo is literally the unit shadow-boxing its own combat routines against a cached model of the test room, complete with phantom crates, a simulated turret and a ghost punch-clock. It never phones home; it just practices smashing. Press Start to take the controls mid-self-test and reset the room for a live run.
+- **Player 2 — The Trench-Clanker:** Distinct mechanical silhouette for effortless co-op tracking — soot-stained armored frame, brass headlamp, tin-foil insulated receiver, and a mismatched salvage arm.
 
 ---
 
 ## 4. Core Gameplay Loop & Signature Mechanics
 
 ### The Moment-to-Moment Loop
-1. **Move & Flow:** Run, leap with generous coyote time, aim cleanly in 8 directions (optional lock-aim button), and trigger a crisp **shoulder air-dash** that bats away small plasma pellets with a metallic clang.
+1. **Move & Flow:** Run, leap with generous coyote time, aim cleanly in 8 directions (optional lock-aim button), and trigger a crisp **shoulder air-dash** that bats away small plasma pellets with a metallic clang. Hit the deck with a Contra-style **combat duck** — holding Down shrinks the profile under chest-high bolts, Down + Left/Right drags you into a slow **crawl** (*Kriechmodus*), and pressing Jump pops you straight out of the duck into a full leap whenever there is headroom.
 2. **Smash & Lobotomize:** Shoot, grapple, and sabotage level infrastructure (cooling manifolds, radar dishes, fiber cables, pod feeders) to visibly weaken nearby machine squads—turning off lights, slowing heat-sinks, or dumbing down homing rockets.
 3. **Steal Fuel & Feelings:** Scoop **bolt-on weapon parts**, shatter **emotion jars**, jam gears with your **Iron Clog**, and rescue civilians/pod-captives for explosive momentum.
 4. **Cash In Chaos:** Clear the zone, slam a mechanical punch-clock checkpoint, and receive a chattering thermal-printer **Damage Receipt** tallying **Downtime Created** and **Estimated Lost Compute (€)**.
@@ -101,6 +102,8 @@ tags:
 ### Signature Verbs (MVP Set — Focused & Deep)
 | Verb | Input Role | Gameplay Purpose |
 | :--- | :--- | :--- |
+| **Contra Combat Duck, Crawl & Pop-Jump** | Hold Down / Down + Left-Right / Jump while ducked | Shrinks the hitbox under chest-height bolts, crawl slowly along cover, and launch straight from duck into a full jump (headroom-checked; one-way ledges still drop through). |
+| **Pile-Driver Recoil-Surf** | Fire / Fire + Aim Down in air | Braced shots give a gentle controllable nudge; firing downward while airborne flips gravity into a strong upward **recoil-surf** for climbing shafts and chaining altitude. |
 | **8-Way Analog Fire + Dash-Deflect** | Primary / Mobility | Classic *Contra* responsiveness blended with modern dodging and deflection. |
 | **Iron Clog (*Sabot*) Toss** | Secondary Quick-Throw | Indestructible iron-shod wooden clog. Jams rotating gears, rotors, and tank treads mid-spin → sparks, swells, chain-explodes. Catch the ricochet off a boss's faceplate for 2× damage. |
 | **Scrap-Whirl Grapple Chain** | Traversal / Aggro | 8-way heavy tow-chain (*Turrican*/*Bionic Commando*). Swing across chasms, ride live power cables, OR yank straight into flying drones boot-first for an automatic shotgun reload. |
@@ -108,6 +111,7 @@ tags:
 | **Hard-Disconnect EMP** | Smart Bomb | Copper-coil pulse that strips neural feeds out of hooked machines for 2 seconds, revealing raw wireframe bones while staggering enemies blind. |
 
 ### Tactile Arcade Systems
+- **Attract-Mode Firmware Self-Test:** The title screen is never a dead poster — NST-3R’s offline boot routine plays a looping deterministic combat demo on the live test room (run, crawl, pop-jump out of duck, duck under turret fire, shotgun crates, airborne recoil-surf, dash, platform/grapple-yank, Clog gear sabotage, anchor swing, punch-clock) behind a compact sky-band menu. Press Start/A/Space/Enter/click to cut in and reset the room for a clean human run. Audio stays silent until your first gesture.
 - **Mechanical Time-Clock Checkpoints:** Punch a rusted industrial lever (*ka-CHUNK*) to stamp your run on a spinning drum. Respawns burst out of overhead pneumatic cargo tubes.
 - **Optimization Hazards (Environmental Comedy):** Replace cliché spike pits with terrifying automated logistics—conveyor highways sorting into shredders, sweeping warehouse picker-arms, pneumatic presses attempting to flat-pack you into cardboard crates stamped *EXPEDITED*.
 - **Downtime Score & Thermal Receipt:** Ditch generic arcade points. Your HUD tracks **Uptime %**, **System Latency (ms)**, and **Estimated Damage (€)**; every stage ends with a printed itemized receipt of smashed hardware.
@@ -121,7 +125,7 @@ tags:
 Smart weapons get hijacked on sight, so the rebellion relies on brutal, steam-and-iron ordnance:
 
 - **Rivet Carbine (Default):** Punchy, rapid-fire industrial bolts with crisp brass ejection.
-- **Pile-Driver Recoil Shotgun (Signature Heavy):** Violent knockback lets you **recoil-surf** upward across shafts or blast sideways out of missile fire. Chaining rapid kills overclocks its kick into explosion-powered flight.
+- **Pile-Driver Recoil Shotgun (Signature Heavy):** Contextual kick: braced shots only nudge you (stay in control while strafing), but firing downward while airborne turns the blast into a hard upward **recoil-surf**—chain downward shots to climb shafts or pop over platforms. (Later Overclock upgrades push the normal kick into blast-powered flight.)
 - **Crank-Charged Railgun / Sweeping Arc Cutter:** *Turrican*-inspired 360° beam powered by a sputtering backpack dynamo.
 - ***Déjà Vu* Echo Shotgun:** Fires a live 2026 shell immediately, followed 1.2 seconds later by a translucent electric-blue **2089 ghost-blast** in the exact same coordinates.
 - **Bolt-On Drop-and-Scramble Upgrades:** No floating `[S]` capsules. Kick capacitors off wrecked bots to mutate your gun mid-fight. Take a hit and one bolted piece skitters across the floor—scramble to re-grab it under fire!
@@ -199,7 +203,7 @@ Seamless transitions connect eras where possible (drop-shafts, tractor-beam asce
   - *Foreground Playable Geometry:* Crisp high-contrast beveled silhouettes & moss/wear storytelling.
   - *Enemy Bullets & Threats:* Reserved exclusively for **hot acid-yellow, electric magenta, and white-core crimson** for instantaneous 60fps dodging.
 - **Painted Pixel Lighting & Juice:** Subtle additive 2D lighting (muzzle rim-light, welding arc shadows, swaying volumetric sunbeams), **hitstop freeze-frames** (2–4 frames on heavy hits), directional screen shake, brass casings clinking on grates, and persistent debris piles (glass shards, CMYK toner stains, scorched craters).
-- **Soulful Micro-Animations:** Flapping scarf physics, hero wiping soot off goggles when idle, birds scattering off wires at the first gunshot, panicked maintenance crabs waving wrenches.
+- **Soulful Micro-Animations:** Flapping scarf physics, four-frame combat-crawl shuffle, hero wiping soot off its visor when idle, boots planting with snowy puffs, birds scattering off wires at the first gunshot, panicked maintenance crabs waving wrenches.
 - **Display Options:** Sharp pixel-perfect default + optional subtle phosphor/bloom CRT shader (never blurs or dims the palette).
 
 ### Audio Direction — The *Chrono-Cassette* Score

@@ -120,6 +120,7 @@ export interface PlayerState {
   aimX: number; aimY: number;      // normalized aim direction
   grounded: boolean;
   onOneWay: boolean;
+  crouched: boolean;               // Contra-style duck; shrinks to CROUCH_HEIGHT (12), crawls slowly (CROUCH_SPEED 42) on Down+Left/Right, can pop-jump with headroom
   coyoteTimer: number;             // seconds remaining
   jumpBufferTimer: number;         // seconds remaining
   jumpHeld: boolean;

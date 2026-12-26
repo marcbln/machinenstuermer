@@ -1,0 +1,365 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 42,
+    "sha256": "22925c8996a4963c46982cd417e54dfb2359663ee61c6426414d97fe7867b945",
+    "width": 398
+  },
+  "clips": {
+    "root/idle": {
+      "duration": 0.375,
+      "fps": 8,
+      "frames": [
+        "root/idle-0000",
+        "root/idle-0001",
+        "root/idle-0002",
+        "root/idle-0003"
+      ],
+      "loop": true,
+      "name": "idle",
+      "part": "root"
+    },
+    "root/wreck": {
+      "duration": 0.6,
+      "fps": 5,
+      "frames": [
+        "root/wreck-0000",
+        "root/wreck-0001",
+        "root/wreck-0002",
+        "root/wreck-0003"
+      ],
+      "loop": false,
+      "name": "wreck",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/idle-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/idle-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 1,
+      "time": 0.125,
+      "w": 48,
+      "x": 50,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/idle-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 2,
+      "time": 0.25,
+      "w": 48,
+      "x": 100,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/idle-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 3,
+      "time": 0.375,
+      "w": 48,
+      "x": 150,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/wreck-0000",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 48,
+      "x": 200,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/wreck-0001",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 1,
+      "time": 0.2,
+      "w": 48,
+      "x": 250,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/wreck-0002",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 2,
+      "time": 0.4,
+      "w": 48,
+      "x": 300,
+      "y": 0
+    },
+    {
+      "clip": "wreck",
+      "events": [],
+      "h": 42,
+      "hitboxes": [
+        {
+          "h": 28,
+          "name": "hull",
+          "role": "hit",
+          "w": 40,
+          "x": 4,
+          "y": 7
+        }
+      ],
+      "name": "root/wreck-0003",
+      "part": "root",
+      "pivotX": 24,
+      "pivotY": 21,
+      "sockets": [
+        {
+          "name": "eye",
+          "x": 29,
+          "y": 20
+        },
+        {
+          "name": "center",
+          "x": 24,
+          "y": 21
+        }
+      ],
+      "tick": 3,
+      "time": 0.6,
+      "w": 48,
+      "x": 350,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 42,
+        "width": 48
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "4594ef4c2e1586aac32165eec17b76a0f2af7c410b91e2605e0f64a9054823c2"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "hunt-drone",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

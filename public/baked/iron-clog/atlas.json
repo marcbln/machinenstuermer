@@ -1,0 +1,92 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 30,
+    "sha256": "23a5868496ffceee35ae2f87c133f0d521f3acf4c7dadb3b7d20cc90c50af1a2",
+    "width": 30
+  },
+  "clips": {
+    "root/bind": {
+      "duration": 0.0,
+      "fps": 12,
+      "frames": [
+        "root/bind-0000"
+      ],
+      "loop": false,
+      "name": "bind",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "bind",
+      "events": [],
+      "h": 30,
+      "hitboxes": [
+        {
+          "h": 22,
+          "name": "clog",
+          "role": "hit",
+          "w": 23,
+          "x": 4,
+          "y": 5
+        }
+      ],
+      "name": "root/bind-0000",
+      "part": "root",
+      "pivotX": 15,
+      "pivotY": 15,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 15,
+          "y": 15
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 30,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 30,
+        "width": 30
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "cb85d3fad6e023295c7c3b258bec8b65e2a202e905b003c1bb7857e5c9b0b4c9"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "iron-clog",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

@@ -16,7 +16,14 @@ const TURRET_TUNING = Object.freeze({
   boltRadius: 2.5,
   boltLife: 3.0,
   range: 240,
-  aimJitterRad: 0.05,
+  // Tight deterministic jitter so chest-aimed bolts stay accurate at 240 px.
+  aimJitterRad: 0.012,
+  /**
+   * Turret bolts target this many px above the player's feet (standing
+   * upper-torso/chest height). Combined with CROUCH_HEIGHT=12 and boltRadius,
+   * this leaves ~2.4+ px vertical clearance over a crouched player at max range.
+   */
+  aimOffset: 20,
 } as const);
 
 const DRONE_TUNING = Object.freeze({
@@ -66,3 +73,9 @@ export const COMBAT_FX_TUNING = Object.freeze({
 export const CLOG_TUNING = Object.freeze({
   angularVelocity: 14,
 } as const);
+
+/** Contra-style crouch height in px (standing PLAYER_HEIGHT is 22). */
+export const CROUCH_HEIGHT = 12;
+
+/** Slow crawl target speed while crouched and holding left/right (px/s). */
+export const CROUCH_SPEED = 42;

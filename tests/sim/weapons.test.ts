@@ -6,6 +6,7 @@ import {
   PLAYER_MAX_RECOIL_SPEED,
   PLAYER_MAX_HEALTH,
 } from '../../src/core/constants';
+import { CROUCH_HEIGHT, CROUCH_SPEED } from '../../src/data/tuning';
 import {
   PILE_DRIVER,
   PROJECTILE_POOL_CAPACITY,
@@ -70,7 +71,14 @@ describe('data/weapons — Pile-Driver tuning table', () => {
     expect(PILE_DRIVER.projectileSpeed).toBeGreaterThan(0);
     expect(PILE_DRIVER.projectileLifetime).toBeGreaterThan(0);
     expect(PILE_DRIVER.fireInterval).toBeGreaterThan(0);
-    expect(PILE_DRIVER.recoilImpulse).toBeGreaterThan(0);
+    expect(PILE_DRIVER.recoilImpulse).toBeGreaterThanOrEqual(70);
+    expect(PILE_DRIVER.recoilImpulse).toBeLessThanOrEqual(95);
+    expect(PILE_DRIVER.recoilSurfImpulse).toBeGreaterThanOrEqual(240);
+    expect(PILE_DRIVER.recoilSurfImpulse).toBeLessThanOrEqual(270);
+    expect(PILE_DRIVER.recoilSurfMinAimY).toBeGreaterThan(0);
+    expect(PILE_DRIVER.recoilSurfMinAimY).toBeLessThan(1);
+    expect(PILE_DRIVER.recoilSurfHorizontalScale).toBeGreaterThanOrEqual(0);
+    expect(PILE_DRIVER.recoilSurfHorizontalScale).toBeLessThanOrEqual(0.4);
     expect(PROJECTILE_POOL_CAPACITY).toBeGreaterThanOrEqual(32);
   });
 
@@ -213,45 +221,144 @@ describe('weapons — Pile-Driver firing', () => {
   });
 });
 
-describe('weapons — Pile-Driver recoil', () => {
-  it('launches an airborne player upward when firing downward (recoil-surf)', () => {
+describe('weapons — Pile-Driver contextual recoil', () => {
+  it('launches an airborne player upward when firing straight down (recoil-surf)', () => {
     const world = airWorld();
     const player = world.player;
     player.vy = 0;
     player.aimX = 0;
     player.aimY = 1;
     tryFirePileDriver(world);
-    expect(player.vy).toBeCloseTo(-PILE_DRIVER.recoilImpulse, 3);
-    expect(player.vy).toBeLessThan(0);
+    const expected = Math.min(
+      PLAYER_MAX_RECOIL_SPEED,
+      PILE_DRIVER.recoilImpulse + PILE_DRIVER.recoilSurfImpulse,
+    );
+    expect(player.vy).toBeCloseTo(-expected, 3);
+    expect(player.vy).toBeLessThanOrEqual(-200);
+    expect(player.vx).toBeCloseTo(0, 5);
   });
 
-  it('applies opposite-aim horizontal impulse and clamps at max recoil speed', () => {
+  it('applies gentle bounded horizontal recoil and allows normal movement recovery', () => {
+    // Airborne horizontal shot: bounded kick, recover by holding move.
+    const air = airWorld();
+    const ap = air.player;
+    ap.vx = 0;
+    ap.aimX = 1;
+    ap.aimY = 0;
+    tryFirePileDriver(air);
+    expect(ap.vx).toBeCloseTo(-PILE_DRIVER.recoilImpulse, 3);
+    expect(Math.abs(ap.vx)).toBeLessThanOrEqual(110);
+    for (let i = 0; i < 15; i++) {
+      updatePlayer(air, makeInput({ moveX: 1, aimX: 1 }), FIXED_DT);
+    }
+    expect(ap.vx).toBeGreaterThan(0);
+
+    // Grounded horizontal shot: bounded kick, quickly recovers into a run.
+    const ground = groundedWorld();
+    const gp = ground.player;
+    gp.vx = 0;
+    gp.aimX = 1;
+    gp.aimY = 0;
+    const gx = gp.x;
+    tryFirePileDriver(ground);
+    expect(gp.vx).toBeCloseTo(-PILE_DRIVER.recoilImpulse, 3);
+    expect(Math.abs(gp.vx)).toBeLessThanOrEqual(110);
+    for (let i = 0; i < 20; i++) {
+      updatePlayer(ground, makeInput({ moveX: 1, aimX: 1 }), FIXED_DT);
+    }
+    expect(gp.vx).toBeGreaterThan(0);
+    expect(gp.x).toBeGreaterThan(gx);
+  });
+
+  it('clamps recoil impulses at PLAYER_MAX_RECOIL_SPEED', () => {
     const world = airWorld();
     const player = world.player;
-    player.vx = 0;
-    player.aimX = 1;
-    player.aimY = 0;
-    tryFirePileDriver(world);
-    expect(player.vx).toBeCloseTo(-PILE_DRIVER.recoilImpulse, 3);
-
     player.vx = 320;
     player.aimX = -1;
     player.aimY = 0;
-    player.fireCooldown = 0;
     tryFirePileDriver(world);
     expect(player.vx).toBeLessThanOrEqual(PLAYER_MAX_RECOIL_SPEED + 1e-6);
     expect(player.vx).toBeGreaterThan(0);
+
+    player.vx = 0;
+    player.vy = -300;
+    player.aimX = 0;
+    player.aimY = 1;
+    player.fireCooldown = 0;
+    tryFirePileDriver(world);
+    expect(player.vy).toBeCloseTo(-PLAYER_MAX_RECOIL_SPEED, 3);
   });
 
-  it('repeated downward shots while airborne gain height despite gravity', () => {
+  it('grounded downward shots only apply gentle base recoil and never rocket-launch', () => {
+    const world = groundedWorld();
+    const player = world.player;
+    const startY = player.y;
+    let minY = startY;
+    for (let shot = 0; shot < 3; shot++) {
+      player.fireCooldown = 0;
+      player.aimX = 0;
+      player.aimY = 1;
+      player.vy = 0;
+      tryFirePileDriver(world);
+      expect(player.vy).toBeGreaterThanOrEqual(
+        -PILE_DRIVER.recoilImpulse - 1e-6,
+      );
+      expect(player.vy).toBeGreaterThan(-200);
+      for (let i = 0; i < 20; i++) {
+        updatePlayer(world, makeInput({ aimX: 0, aimY: 1 }), FIXED_DT);
+        minY = Math.min(minY, player.y);
+      }
+    }
+    expect(minY).toBeGreaterThan(startY - 10);
+    expect(player.grounded).toBe(true);
+  });
+
+  it('diagonal downward aim while airborne gives mostly vertical lift with bounded horizontal kick', () => {
+    const world = airWorld();
+    const player = world.player;
+    player.vx = 0;
+    player.vy = 0;
+    player.aimX = Math.SQRT1_2;
+    player.aimY = Math.SQRT1_2;
+    tryFirePileDriver(world);
+    const expectedVy =
+      -(PILE_DRIVER.recoilImpulse + PILE_DRIVER.recoilSurfImpulse) *
+      Math.SQRT1_2;
+    const expectedVx = -(
+      PILE_DRIVER.recoilImpulse * Math.SQRT1_2 +
+      PILE_DRIVER.recoilSurfImpulse *
+        PILE_DRIVER.recoilSurfHorizontalScale *
+        0.5
+    );
+    expect(player.vy).toBeCloseTo(expectedVy, 3);
+    expect(player.vx).toBeCloseTo(expectedVx, 3);
+    expect(player.vy).toBeLessThanOrEqual(-200);
+    expect(Math.abs(player.vx)).toBeLessThanOrEqual(110);
+    expect(Math.abs(player.vx)).toBeLessThan(Math.abs(player.vy));
+  });
+
+  it('does not trigger recoil-surf below the downward-aim threshold', () => {
+    const world = airWorld();
+    const player = world.player;
+    player.vx = 0;
+    player.vy = 0;
+    player.aimX = 1;
+    player.aimY = 0.3;
+    tryFirePileDriver(world);
+    const dirY = 0.3 / Math.hypot(1, 0.3);
+    expect(player.vy).toBeCloseTo(-PILE_DRIVER.recoilImpulse * dirY, 3);
+    expect(player.vy).toBeGreaterThan(-PILE_DRIVER.recoilImpulse);
+    expect(player.vy).toBeGreaterThan(-100);
+    expect(Math.abs(player.vx)).toBeLessThanOrEqual(110);
+  });
+
+  it('three consecutive airborne downward shots gain net height despite gravity', () => {
     const world = airWorld();
     const player = world.player;
     player.y = 200;
     player.vy = 0;
-    player.aimX = 0;
-    player.aimY = 1;
     const startY = player.y;
-    for (let shot = 0; shot < 4; shot++) {
+    for (let shot = 0; shot < 3; shot++) {
       player.fireCooldown = 0;
       player.aimX = 0;
       player.aimY = 1;
@@ -264,7 +371,66 @@ describe('weapons — Pile-Driver recoil', () => {
         );
       }
     }
-    expect(player.y).toBeLessThan(startY - 25);
+    expect(player.y).toBeLessThan(startY - 80);
+    expect(world.stats.shotsFired).toBe(3);
+  });
+
+  it('firing while crouched spawns pellets normally and applies no horizontal recoil slide', () => {
+    const world = groundedWorld();
+    const p = world.player;
+    updatePlayer(world, makeInput({ moveY: 1 }), FIXED_DT);
+    expect(p.crouched).toBe(true);
+    expect(p.height).toBe(CROUCH_HEIGHT);
+    p.vx = 0;
+    p.aimX = 1;
+    p.aimY = 0;
+    const startX = p.x;
+
+    expect(tryFirePileDriver(world)).toBe(true);
+    expect(world.stats.shotsFired).toBe(1);
+    expect(world.projectiles.filter((q) => q.active).length).toBe(
+      PILE_DRIVER.pellets,
+    );
+    expect(p.vx).toBe(0);
+    expect(p.vy).toBe(0);
+
+    for (let i = 0; i < 12; i++) {
+      updatePlayer(world, makeInput({ moveY: 1 }), FIXED_DT);
+      expect(p.crouched).toBe(true);
+      expect(p.x).toBeCloseTo(startX, 5);
+      expect(p.vx).toBe(0);
+    }
+    // Cadence/pool unchanged: a second blast still fires after cooldown.
+    p.fireCooldown = 0;
+    expect(tryFirePileDriver(world)).toBe(true);
+    expect(world.stats.shotsFired).toBe(2);
+  });
+
+  it('firing while crawling spawns pellets normally with no recoil slide', () => {
+    const world = groundedWorld();
+    const p = world.player;
+    for (let i = 0; i < 20; i++) {
+      updatePlayer(world, makeInput({ moveY: 1, moveX: 1 }), FIXED_DT);
+    }
+    expect(p.crouched).toBe(true);
+    expect(p.height).toBe(CROUCH_HEIGHT);
+    expect(p.vx).toBeCloseTo(CROUCH_SPEED, 2);
+    p.aimX = 1;
+    p.aimY = 0;
+    p.fireCooldown = 0;
+    const vxBefore = p.vx;
+
+    expect(tryFirePileDriver(world)).toBe(true);
+    expect(world.stats.shotsFired).toBe(1);
+    expect(world.projectiles.filter((q) => q.active).length).toBe(
+      PILE_DRIVER.pellets,
+    );
+    expect(p.vx).toBeCloseTo(vxBefore, 6);
+    expect(p.vx).toBeLessThanOrEqual(CROUCH_SPEED + 1e-6);
+
+    updatePlayer(world, makeInput({ moveY: 1, moveX: 1 }), FIXED_DT);
+    expect(p.crouched).toBe(true);
+    expect(p.vx).toBeCloseTo(CROUCH_SPEED, 2);
   });
 
   it('does not fire when dead', () => {

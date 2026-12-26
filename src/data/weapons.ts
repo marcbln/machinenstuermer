@@ -19,8 +19,17 @@ export interface WeaponTuning {
   projectileRadius: number;
   /** Minimum seconds between shots. */
   fireInterval: number;
-  /** Velocity impulse applied opposite the aim direction. */
+  /** Gentle base recoil impulse applied opposite the aim direction on every shot. */
   recoilImpulse: number;
+  /**
+   * Additional upward recoil-surf impulse applied only while airborne and
+   * aiming downward past `recoilSurfMinAimY` (scaled by aim dirY).
+   */
+  recoilSurfImpulse: number;
+  /** Minimum normalized downward aim (dirY) required to trigger recoil-surf. */
+  recoilSurfMinAimY: number;
+  /** Horizontal scale for the surf impulse (keeps diagonal surfs mostly vertical). */
+  recoilSurfHorizontalScale: number;
 }
 
 /** Phase 0 signature weapon: the Pile-Driver Recoil Shotgun. */
@@ -34,7 +43,12 @@ export const PILE_DRIVER: WeaponTuning = Object.freeze({
   projectileLifetime: 0.38,
   projectileRadius: 2,
   fireInterval: 0.32,
-  recoilImpulse: 265,
+  // Gentle kick on every shot: ~85 px/s is easy to counter with run accel.
+  recoilImpulse: 85,
+  // Strong rocket lift only for airborne downward aim (recoil-surfing).
+  recoilSurfImpulse: 255,
+  recoilSurfMinAimY: 0.4,
+  recoilSurfHorizontalScale: 0.25,
 });
 
 /** Fixed capacity of the shared projectile pool (pellets + enemy bolts). */

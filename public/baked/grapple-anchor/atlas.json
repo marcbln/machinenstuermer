@@ -1,0 +1,291 @@
+{
+  "atlas": {
+    "file": "atlas.png",
+    "height": 36,
+    "sha256": "b416f651e14fc897bf211a7c24ebac25a80bce7a294091397f096c6071e8f155",
+    "width": 226
+  },
+  "clips": {
+    "root/attached": {
+      "duration": 0.1,
+      "fps": 10,
+      "frames": [
+        "root/attached-0000",
+        "root/attached-0001"
+      ],
+      "loop": true,
+      "name": "attached",
+      "part": "root"
+    },
+    "root/idle": {
+      "duration": 0.5,
+      "fps": 6,
+      "frames": [
+        "root/idle-0000",
+        "root/idle-0001",
+        "root/idle-0002",
+        "root/idle-0003"
+      ],
+      "loop": true,
+      "name": "idle",
+      "part": "root"
+    }
+  },
+  "frames": [
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/idle-0000",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 36,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/idle-0001",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 1,
+      "time": 0.1667,
+      "w": 36,
+      "x": 38,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/idle-0002",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 2,
+      "time": 0.3333,
+      "w": 36,
+      "x": 76,
+      "y": 0
+    },
+    {
+      "clip": "idle",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/idle-0003",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 3,
+      "time": 0.5,
+      "w": 36,
+      "x": 114,
+      "y": 0
+    },
+    {
+      "clip": "attached",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/attached-0000",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 0,
+      "time": 0.0,
+      "w": 36,
+      "x": 152,
+      "y": 0
+    },
+    {
+      "clip": "attached",
+      "events": [],
+      "h": 36,
+      "hitboxes": [
+        {
+          "h": 32,
+          "name": "coil",
+          "role": "anchor",
+          "w": 32,
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "name": "root/attached-0001",
+      "part": "root",
+      "pivotX": 18,
+      "pivotY": 18,
+      "sockets": [
+        {
+          "name": "center",
+          "x": 18,
+          "y": 18
+        },
+        {
+          "name": "hook",
+          "x": 18,
+          "y": 18
+        }
+      ],
+      "tick": 1,
+      "time": 0.1,
+      "w": 36,
+      "x": 190,
+      "y": 0
+    }
+  ],
+  "parts": [
+    {
+      "attach": {
+        "mode": "origin"
+      },
+      "canvas": {
+        "height": 36,
+        "width": 36
+      },
+      "id": "root",
+      "parent": null,
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      },
+      "z": 0
+    }
+  ],
+  "schema": 2,
+  "source": {
+    "digests": {
+      "recipeSha256": "625c4e4df40328d848f8f6b30a1c6a11fcc0214e0995de4e81bdfefc7cadbbdf"
+    },
+    "effectiveParams": {
+      "atlasWidth": 1024,
+      "padding": 2,
+      "palette": "winter",
+      "params": {}
+    },
+    "kind": "sprite-recipe",
+    "name": "grapple-anchor",
+    "version": "1.0.0"
+  },
+  "tool": "spriteforge",
+  "version": "0.2.0",
+  "warnings": []
+}

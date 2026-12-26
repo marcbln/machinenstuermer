@@ -64,9 +64,9 @@ export interface ParticleSystemOptions {
   height?: number;
   /** Deterministic seed for FX randomness. */
   seed?: number;
-  /** Continuous snow emission in particles/second (0 disables; default 28). */
+  /** Continuous snow emission in particles/second (0 disables; default 0). */
   snowRate?: number;
-  /** Snow particles spawned immediately at creation (default 90). */
+  /** Snow particles spawned immediately at creation (default 0; disabled). */
   snowPrefill?: number;
 }
 
@@ -401,7 +401,7 @@ export function createParticleSystem(options: ParticleSystemOptions = {}): Parti
   sparkBundle.container.blendMode = 'add';
 
   let time = 0;
-  let snowRate = Math.max(0, options.snowRate ?? 28);
+  let snowRate = Math.max(0, options.snowRate ?? 0);
   let snowAccumulator = 0;
   let destroyed = false;
 
@@ -782,8 +782,8 @@ export function createParticleSystem(options: ParticleSystemOptions = {}): Parti
     pool.active = 0;
   };
 
-  // Initial snow field so the first frames already drift.
-  const prefill = Math.max(0, Math.min(PARTICLE_CAPACITIES.snow, Math.floor(options.snowPrefill ?? 90)));
+  // Optional initial snow field (disabled by default: prefill 0 spawns nothing).
+  const prefill = Math.max(0, Math.min(PARTICLE_CAPACITIES.snow, Math.floor(options.snowPrefill ?? 0)));
   for (let i = 0; i < prefill; i++) {
     spawnSnowSlot(false);
   }
@@ -898,8 +898,8 @@ export function createParticleSystem(options: ParticleSystemOptions = {}): Parti
       clearPool(shardBundle.pool);
       clearPool(smokeBundle.pool);
       clearPool(snowBundle.pool);
-      // Restore the same initial snow field as construction (seeded RNG, fixed
-      // capacity) so a room reset never leaves the foreground empty for seconds.
+      // Re-prefill only when snow was enabled at construction (prefill > 0);
+      // with snow disabled (prefill 0) the pool stays empty across resets.
       for (let i = 0; i < prefill; i++) {
         spawnSnowSlot(false);
       }

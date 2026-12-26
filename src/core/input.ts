@@ -115,15 +115,16 @@ export interface InputTargetLike {
 }
 
 const PAD_BUTTON = {
-  jump: 0, // A / Cross
+  jump: 0, // A / Cross: jump + UI confirm (start/resume/restart) + punch clock
   dash: 1, // B / Circle
   fire: 2, // X / Square
   clog: 3, // Y / Triangle
   lockAim: 4, // LB / L1
   grapple: 5, // RB / R1
-  fireTrigger: 7, // RT / R2
   dashTrigger: 6, // LT / L2
-  start: 9, // Start / Menu
+  fireTrigger: 7, // RT / R2
+  back: 8, // optional legacy alias for punch-clock interaction only
+  start: 9, // Start / Menu: UI confirm + pause/resume toggle
   dpadUp: 12,
   dpadDown: 13,
   dpadLeft: 14,
@@ -203,6 +204,7 @@ export class InputManager {
   private prevPadDash = false;
   private prevPadClog = false;
   private prevPadGrapple = false;
+  private prevPadBack = false;
   private prevPadStart = false;
 
   constructor(options: InputManagerOptions = {}) {
@@ -276,7 +278,21 @@ export class InputManager {
     this.prevPadDash = false;
     this.prevPadClog = false;
     this.prevPadGrapple = false;
+    this.prevPadBack = false;
     this.prevPadStart = false;
+  }
+
+  /**
+   * Sample the gamepad for the current rendered frame WITHOUT consuming any
+   * latches (keyboard listeners already latch on keydown). Call this at the
+   * start of each animation frame, before consuming UI latches, so pad UI
+   * actions (A/Start on title, pause/resume, receipt restart) work outside
+   * fixed simulation ticks. Safe to call repeatedly; rising-edge tracking
+   * prevents double-latching when `pollInto()` also samples during fixed ticks.
+   */
+  sampleUiFrame(): void {
+    if (!this.enableGamepad) return;
+    this.sampleGamepad();
   }
 
   /**
@@ -469,6 +485,7 @@ export class InputManager {
       this.prevPadDash = false;
       this.prevPadClog = false;
       this.prevPadGrapple = false;
+      this.prevPadBack = false;
       this.prevPadStart = false;
       return;
     }
@@ -490,21 +507,36 @@ export class InputManager {
     this.padLockAim = this.isPadButtonDown(pad, PAD_BUTTON.lockAim);
     this.padGrapple = this.isPadButtonDown(pad, PAD_BUTTON.grapple);
 
-    if (this.padJump && !this.prevPadJump) this.jumpLatched = true;
+    // A: Jump + UI confirm (start title, resume pause, restart receipt) +
+    // punch clock interact (sim only acts on interactPressed near the clock).
+    if (this.padJump && !this.prevPadJump) {
+      this.jumpLatched = true;
+      this.startLatched = true;
+      this.interactLatched = true;
+    }
     if (this.padDash && !this.prevPadDash) this.dashLatched = true;
     if (this.padClog && !this.prevPadClog) this.clogLatched = true;
     if (this.padGrapple && !this.prevPadGrapple) this.grappleLatched = true;
 
+    // Back/Select: optional legacy alias for punch-clock interaction only.
+    const padBack = this.isPadButtonDown(pad, PAD_BUTTON.back);
+    if (padBack && !this.prevPadBack) {
+      this.interactLatched = true;
+    }
+
+    // Start/Menu: UI confirm + pause toggle (title start, play pause,
+    // paused resume, receipt restart). Does not latch interactPressed.
     const padStart = this.isPadButtonDown(pad, PAD_BUTTON.start);
     if (padStart && !this.prevPadStart) {
       this.startLatched = true;
-      this.interactLatched = true;
+      this.pauseLatched = true;
     }
 
     this.prevPadJump = this.padJump;
     this.prevPadDash = this.padDash;
     this.prevPadClog = this.padClog;
     this.prevPadGrapple = this.padGrapple;
+    this.prevPadBack = padBack;
     this.prevPadStart = padStart;
   }
 

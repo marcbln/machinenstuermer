@@ -25,7 +25,7 @@
 - [x] CHK011 Scrap-Whirl requirements cover 8-way attach, swing/pull traversal, clean release momentum, and yanking light machines.
 - [x] CHK012 Test room requirements list platforms/ledges, conveyor, rotating gear, breakables, turret, grapple target, checkpoint, and clean reset.
 - [x] CHK013 Receipt requirements define Uptime %, System Latency, Estimated Damage (€), and consistency with destruction tallies.
-- [x] CHK014 Rendering requirements define crisp nearest-neighbor 480×270 scaling, winter parallax/snow, pooling, and bullet-above-smoky-FX ordering.
+- [x] CHK014 Rendering requirements define crisp nearest-neighbor full-bleed 480×270 playfield scaling, winter parallax (snow deferred/polygon-only), pooling, and bullet-above-smoky-FX ordering.
 - [x] CHK015 Audio requirements define distinct SFX categories, first-gesture unlock, and graceful silence without errors.
 - [x] CHK016 Verification requirements include zero console/page errors in a headless browser at 1280×720 and captured screenshots.
 - [x] CHK017 No unresolved NEEDS CLARIFICATION markers remain, and reasonable assumptions are documented.
